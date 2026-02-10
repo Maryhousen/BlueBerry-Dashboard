@@ -4,7 +4,6 @@ const axiosInstance = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
   timeout: 30000,
   headers: {
-    "Content-Type": "application/json",
     Accept: "application/json",
   },
 });
@@ -16,7 +15,7 @@ axiosInstance.interceptors.request.use(
         localStorage.getItem("accessToken") ||
         localStorage.getItem("token");
 
-      if (token) {
+      if (token  && !config.headers.Authorization) {
         config.headers.Authorization = `Bearer ${token}`;
       }
     } catch {}
