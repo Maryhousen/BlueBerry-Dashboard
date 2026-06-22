@@ -1,36 +1,26 @@
 import axios from "axios";
 
 const axiosInstance = axios.create({
-  baseURL: import.meta.env.VITE_API_URL,
+  baseURL: import.meta.env.VITE_API_URL || "https://blueberry-znep.onrender.com/api",
   timeout: 30000,
-  headers: {
-    Accept: "application/json",
-  },
+  headers: { "Content-Type": "application/json", Accept: "application/json" },
 });
-
-axiosInstance.interceptors.request.use(
-  (config) => {
-    try {
-      const token =
-        localStorage.getItem("accessToken") ||
-        localStorage.getItem("token");
-
-      if (token  && !config.headers.Authorization) {
-        config.headers.Authorization = `Bearer ${token}`;
-      }
-    } catch {}
-    return config;
-  },
-  (error) => Promise.reject(error)
-);
+// lyl055756@gmail.com
+// M@oaaz#123
+axiosInstance.interceptors.request.use((config) => {
+  const token = localStorage.getItem("token");
+  if (token) {
+    config.headers["x-auth-token"] = token; 
+  }
+  return config;
+});
 
 axiosInstance.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error?.response?.status === 401) {
-      // optional:
-      // localStorage.clear();
-      // window.location.href = "/login";
+      localStorage.removeItem("token");
+      window.location.href = "/login";
     }
     return Promise.reject(error);
   }

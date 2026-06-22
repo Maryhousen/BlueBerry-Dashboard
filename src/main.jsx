@@ -5,16 +5,19 @@ import App from './App.jsx'
 import { BrowserRouter } from 'react-router-dom'
 import { ToastContainer } from 'react-toastify'
 import "react-toastify/dist/ReactToastify.css";
+import { AuthProvider } from './context/AuthContext.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
-     <ToastContainer
-        position="top-left"
-        autoClose={3000}
-        rtl
-      />
-      <App />
+     <AuthProvider>
+      <ToastContainer
+          position="top-left"
+          autoClose={3000}
+          rtl
+          />
+        <App />
+      </AuthProvider>
     </BrowserRouter>
   </StrictMode>,
 )

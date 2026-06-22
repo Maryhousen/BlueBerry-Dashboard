@@ -1,92 +1,96 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import logo from "../../assets/logo.png";
+import { useAuth } from "../../context/AuthContext";
 import {
-  DashboardIcon,
-  TeacherIcon,
-  StudentIcon,
-  UsersIcon,
-  CreditCardIcon,
-  SwapIcon,
-  BellIcon,
-  CalendarIcon,
-  DocumentIcon,
-  SettingsIcon,
-  LogoutIcon,
-  BookIcon,
+  DashboardIcon, TrendingUpIcon, PackageIcon, FolderIcon,LogoutIcon,
+  UsersIcon, CreditCardIcon, TagIcon, SettingsIcon
 } from "../../shared/components/Icons";
 
 const menuItems = [
-  { id: "Dashboard",                  name: "Dashboard",                  icon: DashboardIcon,  path: "/" },
-  { id: "Teachers",                   name: "Teachers",                   icon: TeacherIcon,    path: "/teachers" },
-  { id: "Students",                   name: "Students",                   icon: StudentIcon,    path: "/students" },
-  { id: "Groups",                     name: "Groups",                     icon: UsersIcon,      path: "/groups" },
-  { id: "Subscriptions",              name: "Subscriptions",              icon: CreditCardIcon, path: "/subscriptions" },
-  { id: "Subscription Verification",  name: "Subscription Verification",  icon: SwapIcon,       path: "/subscription-verification" },
-  { id: "Announcements",              name: "Announcements",              icon: BellIcon,       path: "/announcements" },
-  { id: "Sessions",                   name: "Sessions",                   icon: CalendarIcon,   path: "/sessions" },
-  { id: "Reports",                    name: "Reports",                    icon: DocumentIcon,   path: "/reports" },
-  { id: "Settings",                   name: "Settings",                   icon: SettingsIcon,   path: "/settings" },
+  { id: "dashboard",  label: "الرئيسية",    icon: <DashboardIcon   className="w-[18px] h-[18px]" />, path: "/"          },
+  { id: "orders",     label: "الطلبات",     icon: <TrendingUpIcon  className="w-[18px] h-[18px]" />, path: "/orders"    },
+  { id: "products",   label: "المنتجات",    icon: <PackageIcon     className="w-[18px] h-[18px]" />, path: "/products"  },
+  { id: "categories", label: "التصنيفات",   icon: <FolderIcon      className="w-[18px] h-[18px]" />, path: "/categories"},
+  { id: "users",      label: "العملاء",     icon: <UsersIcon       className="w-[18px] h-[18px]" />, path: "/users"     },
+  { id: "banners",    label: "البانرات",    icon: <CreditCardIcon  className="w-[18px] h-[18px]" />, path: "/banners"   },
+  { id: "discounts",  label: "كودات الخصم", icon: <TagIcon         className="w-[18px] h-[18px]" />, path: "/discounts" },
+  { id: "settings",   label: "الإعدادات",   icon: <SettingsIcon    className="w-[18px] h-[18px]" />, path: "/settings"  },
 ];
 
-const Sidebar = ({ collapsed, onClose }) => {
+const Sidebar = ({ collapsed = false, onClose }) => {
   const location = useLocation();
-  const isActive = (path) => location.pathname === path;
+  const navigate  = useNavigate();
+  const { logout } = useAuth();
+
+  const handleLogout = () => {
+    logout();
+    navigate("/login");
+  };
 
   return (
     <aside
-      dir="ltr"
-      className={`h-full flex flex-col bg-white border-r border-slate-200 transition-all duration-300
-        ${collapsed ? "w-16" : "w-52"}`}
+      dir="rtl"
+      className={`
+        flex flex-col h-full min-h-screen
+        bg-white border-l border-[#C8D8EE]
+        transition-all duration-300
+        ${collapsed ? "w-16" : "w-[220px]"}
+      `}
+      style={{ fontFamily: "'Cairo', sans-serif" }}
     >
-      {/* Logo */}
-      <div className="flex items-center gap-3 px-4 py-4 border-b border-slate-100">
-        <div
-          className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
-          style={{ backgroundColor: "#5aac8e" }}
-        >
-          <BookIcon className="w-6 h-6 text-white" />
-        </div>
-        {!collapsed && (
-          <span className="font-bold text-[#5aac8e] text-lg">حصة</span>
-        )}
+      {/* ── Logo ── */}
+      <div className="flex flex-col items-center py-6 px-4 border-b border-[#C8D8EE]">
+        <img
+          src={logo}
+          alt="سمارت بيزنس"
+          className={`object-contain transition-all duration-300 ${collapsed ? "w-8 h-8" : "w-24 h-24"}`}
+        />
       </div>
 
-      {/* Nav */}
-      <nav className="flex-1 py-3 px-3 space-y-1 overflow-y-auto">
+      {/* ── Nav ── */}
+      <nav className="flex flex-col gap-0.5 flex-1 overflow-y-auto py-3 px-2">
         {menuItems.map((item) => {
-          const active = isActive(item.path);
+          const isActive = location.pathname === item.path;
           return (
             <Link
               key={item.id}
               to={item.path}
-              onClick={onClose}
-              className={`flex items-center rounded-xl transition-all duration-150
-                ${collapsed ? "justify-center p-3" : "px-3 py-2.5 gap-3"}
-                ${active
-                  ? "bg-[#5aac8e] text-white"
-                  : "text-slate-500 hover:bg-slate-100 hover:text-slate-800"
-                }`}
+              title={collapsed ? item.label : ""}
+              className={`
+                flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm
+                transition-all duration-150 no-underline
+                ${collapsed ? "justify-center" : "justify-start"}
+                ${
+                  isActive
+                    ? "bg-[#3F5E8C] text-white font-bold shadow-[0_2px_8px_rgba(63,94,140,0.3)]"
+                    : "text-[#3F5E8C] font-medium hover:bg-[#E8EFF8]"
+                }
+              `}
             >
-              <item.icon
-                className={`w-5 h-5 flex-shrink-0 ${active ? "text-white" : "text-[#1a1a1a]"}`}
-              />
-              {!collapsed && (
-                <span className="text-sm font-medium leading-tight">
-                  {item.name}
-                </span>
-              )}
+              {item.icon}
+              {!collapsed && <span>{item.label}</span>}
             </Link>
           );
         })}
       </nav>
 
-      {/* Logout */}
-      <div className="px-3 pb-4 pt-2 border-t border-slate-100">
+      {/* ── Logout ── */}
+      <div className="flex flex-col gap-1 px-2 pb-4 pt-2 border-t border-[#C8D8EE]">
         <button
-          className={`w-full flex items-center rounded-xl text-slate-500 hover:bg-red-50 hover:text-red-500 transition-all
-            ${collapsed ? "justify-center p-3" : "px-3 py-2.5 gap-3"}`}
+          onClick={handleLogout}
+          title={collapsed ? "تسجيل الخروج" : ""}
+          className={`
+            flex items-center gap-2 w-full py-2.5 rounded-xl
+            bg-[#3F5E8C] hover:bg-[#2d4569]
+            text-white text-sm font-bold
+            shadow-[0_2px_8px_rgba(63,94,140,0.35)]
+            transition-colors duration-150 border-none cursor-pointer
+            ${collapsed ? "justify-center" : "justify-center"}
+          `}
+          style={{ fontFamily: "'Cairo', sans-serif" }}
         >
-          <LogoutIcon className="w-5 h-5 flex-shrink-0" />
-          {!collapsed && <span className="text-sm font-medium">Logout</span>}
+          <LogoutIcon className="w-[16px] h-[16px]" />
+          {!collapsed && <span>تسجيل الخروج</span>}
         </button>
       </div>
     </aside>
