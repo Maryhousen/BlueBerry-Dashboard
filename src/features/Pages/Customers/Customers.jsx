@@ -2,7 +2,7 @@ import { useState } from "react";
 import useUsers from "./hooks/UseUsers";
 import Table from "../../../shared/components/Table";
 import { AddIcon, DeleteIcon, EditIcon } from "../../../shared/components/Icons";
-import UserModal from "./components/UserModal";
+import UserModal from "./components/Usermodal";
 
 const roleMap = {
   "أدمن": "أدمن",
