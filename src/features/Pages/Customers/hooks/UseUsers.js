@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { getUsers, deleteUser } from "../services/UsersService";
+import { getUsers, deleteUser, createUser, updateUser } from "../services/UsersService";
 import { confirmDelete, showError, showSuccess } from "../../../../shared/components/ConfirmDelete";
 
 const PAGE_SIZE = 15;
@@ -27,26 +27,49 @@ const useUsers = () => {
     } finally {
       setLoading(false);
     }
-  }, []);                                      // search passed explicitly → no dep needed
+  }, [search]);
 
   // re-fetch when page changes
-  useEffect(() => { fetchUsers(page, search); }, [page]);
+  useEffect(() => { fetchUsers(page, search); }, [page, fetchUsers]);
 
   // debounce search
   useEffect(() => {
     const t = setTimeout(() => { setPage(1); fetchUsers(1, search); }, 400);
     return () => clearTimeout(t);
-  }, [search]);
+  }, [search, fetchUsers]);
 
   const handleDelete = async (row) => {
-    // if (!window.confirm(`هل أنت متأكد من حذف "${row.fullName}"؟`)) return;
     if (!(await confirmDelete(`هل أنت متأكد من حذف "${row.fullName}"؟`))) return;
     try {
       await deleteUser(row._id);             
       fetchUsers(page, search);
-      showSuccess("تم حذف التصنيف؟ بنجاح");
+      showSuccess("تم حذف المستخدم بنجاح");
     } catch {
       showError("حدث خطأ أثناء الحذف");
+    }
+  };
+
+  const handleAdd = async (formData) => {
+    try {
+      await createUser(formData);
+      showSuccess("تم إضافة المستخدم بنجاح");
+      fetchUsers(1, "");
+      return true;
+    } catch (err) {
+      showError(err.response?.data?.message || "حدث خطأ أثناء الإضافة");
+      return false;
+    }
+  };
+
+  const handleUpdate = async (userId, formData) => {
+    try {
+      await updateUser(userId, formData);
+      showSuccess("تم تحديث المستخدم بنجاح");
+      fetchUsers(page, search);
+      return true;
+    } catch (err) {
+      showError(err.response?.data?.message || "حدث خطأ أثناء التحديث");
+      return false;
     }
   };
 
@@ -71,6 +94,8 @@ const useUsers = () => {
       onPage:  (p) => setPage(p),
     },
     handleDelete,
+    handleAdd,
+    handleUpdate,
     refetch: () => fetchUsers(page, search),
   };
 };

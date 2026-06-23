@@ -44,10 +44,10 @@ const ProductsTable = ({
       label: "السعر",
       render: (row) => (
         <div>
-          <p className="font-bold text-[#1a2e4a]">{row.price} ريال</p>
+          <p className="font-bold text-[#1a2e4a]">{row.price} ليرة </p>
           {row.offerPrice && (
             <p className="text-xs text-red-500 line-through">
-              {row.offerPrice} ريال
+              {row.offerPrice} ليرة 
             </p>
           )}
         </div>

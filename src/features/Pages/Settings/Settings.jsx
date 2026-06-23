@@ -101,18 +101,7 @@ const Settings = () => {
           {/* Details grid */}
           <div className="px-6 py-5 grid grid-cols-2 sm:grid-cols-3 gap-5">
             
-            <InfoRow
-              label="حالة البريد"
-              value={
-                <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
-                  profile.isEmailVerified
-                    ? "bg-green-50 text-green-600"
-                    : "bg-red-50 text-red-500"
-                }`}>
-                  {profile.isEmailVerified ? "مفعّل" : "غير مفعّل"}
-                </span>
-              }
-            />
+          
             <InfoRow
               label="تاريخ التسجيل"
               value={new Date(profile.createdAt).toLocaleDateString("ar-EG")}
