@@ -1,8 +1,9 @@
 import { useState } from "react";
 import useUsers from "./hooks/UseUsers";
 import Table from "../../../shared/components/Table";
-import { AddIcon, DeleteIcon, EditIcon } from "../../../shared/components/Icons";
+import { AddIcon, DeleteIcon, EditIcon, ShowIcon } from "../../../shared/components/Icons";
 import UserModal from "./components/Usermodal";
+import { Link } from "react-router-dom";
 
 const roleMap = {
   "أدمن": "أدمن",
@@ -66,6 +67,12 @@ const columns = (handleDelete, handleEdit) => [
     label: "إجراءات",
     render: (row) => (
       <div className="flex items-center gap-2">
+        <Link
+          to={`/users/${row._id}`}
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-[#3F5E8C] border border-[#E8EFF8] hover:bg-[#E8EFF8] transition-colors"
+        >
+          <ShowIcon className="w-3.5 h-3.5" />
+        </Link>
         <button
           onClick={() => handleEdit(row)}
           className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-blue-500 border border-blue-200 hover:bg-blue-50 transition-colors"

@@ -12,14 +12,15 @@ const Orders = () => {
     setSearch,
     selectedOrder,
     modalLoading,
+    updating,
     handleViewOrder,
     handleCloseModal,
+    handleUpdateOrder,
   } = useOrders();
 
   return (
     <div dir="rtl" className="flex flex-col gap-6" style={{ fontFamily: "'Cairo', sans-serif" }}>
 
-      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h2 className="text-xl font-bold text-[#1a2e4a]">الطلبات</h2>
@@ -35,26 +36,28 @@ const Orders = () => {
         />
       </div>
 
-      {/* Error */}
       {error && (
         <div className="px-4 py-3 rounded-xl text-sm text-red-600 bg-red-50 border border-red-200">
           {error}
         </div>
       )}
 
-      {/* Table */}
       <div className="bg-white border border-[#C8D8EE] rounded-2xl shadow-[0_2px_12px_rgba(63,94,140,0.08)] overflow-hidden">
         {loading ? <Loading /> : <OrdersTable orders={orders} onView={handleViewOrder} />}
       </div>
 
-      {/* Modal */}
       {modalLoading && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30">
           <Loading />
         </div>
       )}
       {selectedOrder && !modalLoading && (
-        <OrderDetailsModal order={selectedOrder} onClose={handleCloseModal} />
+        <OrderDetailsModal
+          order={selectedOrder}
+          onClose={handleCloseModal}
+          onUpdate={handleUpdateOrder}
+          updating={updating}
+        />
       )}
 
     </div>

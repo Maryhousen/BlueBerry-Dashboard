@@ -68,7 +68,7 @@ const DiscountModal = ({ isOpen, onClose, onSubmit, loading }) => {
     setUserSearch("");
   };
 
-  // ✅ بس بيجمع البيانات ويبعتها للـ parent
+
   const handleSubmit = (e) => {
     e.preventDefault();
     onSubmit({

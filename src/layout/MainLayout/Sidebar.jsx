@@ -3,18 +3,20 @@ import logo from "../../assets/logo.png";
 import { useAuth } from "../../context/AuthContext";
 import {
   DashboardIcon, TrendingUpIcon, PackageIcon, FolderIcon,LogoutIcon,
-  UsersIcon, CreditCardIcon, TagIcon, SettingsIcon
+  UsersIcon, CreditCardIcon, TagIcon, SettingsIcon,
+  WorkersIcon
 } from "../../shared/components/Icons";
 
 const menuItems = [
-  { id: "dashboard",  label: "الرئيسية",    icon: <DashboardIcon   className="w-[18px] h-[18px]" />, path: "/"          },
-  { id: "orders",     label: "الطلبات",     icon: <TrendingUpIcon  className="w-[18px] h-[18px]" />, path: "/orders"    },
-  { id: "products",   label: "المنتجات",    icon: <PackageIcon     className="w-[18px] h-[18px]" />, path: "/products"  },
-  { id: "categories", label: "التصنيفات",   icon: <FolderIcon      className="w-[18px] h-[18px]" />, path: "/categories"},
-  { id: "users",      label: "العملاء",     icon: <UsersIcon       className="w-[18px] h-[18px]" />, path: "/users"     },
-  { id: "banners",    label: "البانرات",    icon: <CreditCardIcon  className="w-[18px] h-[18px]" />, path: "/banners"   },
-  { id: "discounts",  label: "كودات الخصم", icon: <TagIcon         className="w-[18px] h-[18px]" />, path: "/discounts" },
-  { id: "settings",   label: "الإعدادات",   icon: <SettingsIcon    className="w-[18px] h-[18px]" />, path: "/settings"  },
+  { id: "dashboard",  label: "الرئيسية",          icon: <DashboardIcon   className="w-[18px] h-[18px]" />, path: "/"          },
+  { id: "orders",     label: "الطلبات",           icon: <TrendingUpIcon  className="w-[18px] h-[18px]" />, path: "/orders"    },
+  // { id: "drivers",    label: "متابعة الطلبات",    icon: <WorkersIcon     className="w-[18px] h-[18px]" />, path: "/drivers"     },
+  { id: "products",   label: "المنتجات",          icon: <PackageIcon     className="w-[18px] h-[18px]" />, path: "/products"  },
+  { id: "categories", label: "التصنيفات",         icon: <FolderIcon      className="w-[18px] h-[18px]" />, path: "/categories"},
+  { id: "users",      label: "العملاء",            icon: <UsersIcon       className="w-[18px] h-[18px]" />, path: "/users"     },
+  { id: "banners",    label: "البانرات",          icon: <CreditCardIcon  className="w-[18px] h-[18px]" />, path: "/banners"   },
+  { id: "discounts",  label: "كودات الخصم",       icon: <TagIcon         className="w-[18px] h-[18px]" />, path: "/discounts" },
+  { id: "settings",   label: "الإعدادات",          icon: <SettingsIcon    className="w-[18px] h-[18px]" />, path: "/settings"  },
 ];
 
 const Sidebar = ({ collapsed = false, onClose }) => {

@@ -1,7 +1,24 @@
+import { useState } from "react";
 import OrderStatusBadge from "./OrderStatusBadge";
+import OrderStatusSelect from "./OrderStatusSelect";
+import DriverSelect from "./DriverSelect";
 
-const OrderDetailsModal = ({ order, onClose }) => {
+const OrderDetailsModal = ({ order, onClose, onUpdate, updating }) => {
+  const [status, setStatus] = useState(order?.status || "");
+  const [driver, setDriver] = useState(order?.driver?._id || order?.driver || "");
+
   if (!order) return null;
+
+  const hasChanges = status !== order.status || driver !== (order.driver?._id || order.driver || "");
+
+  const handleSave = async () => {
+    const payload = {};
+    if (status !== order.status) payload.status = status;
+    if (driver !== (order.driver?._id || order.driver || "")) payload.driver = driver;
+
+    if (Object.keys(payload).length === 0) return;
+    await onUpdate(order._id, payload);
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
@@ -38,7 +55,7 @@ const OrderDetailsModal = ({ order, onClose }) => {
               <span className="text-[#1a2e4a] font-medium">{order.phone || "—"}</span>
             </div>
             <div className="flex flex-col gap-0.5">
-              <span className="text-xs text-[#7A9BBF] font-semibold">الحالة</span>
+              <span className="text-xs text-[#7A9BBF] font-semibold">الحالة الحالية</span>
               <OrderStatusBadge status={order.status} />
             </div>
             <div className="flex flex-col gap-0.5">
@@ -67,6 +84,28 @@ const OrderDetailsModal = ({ order, onClose }) => {
               <span className="font-semibold">ملاحظة: </span>{order.note}
             </div>
           )}
+
+          {/* ── تعيين المندوب وتغيير الحالة ── */}
+          <div className="bg-[#F8FAFD] rounded-xl p-4 border border-[#E8EFF8] flex flex-col gap-3">
+            <span className="text-sm font-bold text-[#1a2e4a]">إدارة الطلب</span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="flex flex-col gap-1">
+                <label className="text-xs text-[#7A9BBF] font-semibold">حالة الطلب</label>
+                <OrderStatusSelect value={status} onChange={setStatus} disabled={updating} />
+              </div>
+              <div className="flex flex-col gap-1">
+                <label className="text-xs text-[#7A9BBF] font-semibold">المندوب</label>
+                <DriverSelect value={driver} onChange={setDriver} disabled={updating} />
+              </div>
+            </div>
+            <button
+              onClick={handleSave}
+              disabled={!hasChanges || updating}
+              className="self-start px-4 py-2 rounded-lg text-sm font-semibold bg-[#3F5E8C] text-white hover:bg-[#324a70] transition-colors disabled:opacity-40 disabled:cursor-not-allowed border-none cursor-pointer"
+            >
+              {updating ? "جاري الحفظ..." : "حفظ التغييرات"}
+            </button>
+          </div>
 
           {/* Items */}
           <div className="flex flex-col gap-2">
