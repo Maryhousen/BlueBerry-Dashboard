@@ -11,13 +11,12 @@ export const productService = {
     params.set("limit", filters.limit || 10);
     params.set("sort",  filters.sort  || "newest");
 
-    // ✅ بس ابعتهم لو اتحددوا صراحةً — متبعتش قيمة افتراضية
     if (filters.name)                          params.set("name",           filters.name);
     if (filters.isActive !== undefined)        params.set("isActive",       filters.isActive);
     if (filters.isMostRequested !== undefined) params.set("isMostRequested", filters.isMostRequested);
 
     const response = await axiosInstance.get(`${ADMIN_BASE}?${params}`);
-    const apiData  = response.data; // { StatusCode, Message, Data: { items, meta } }
+    const apiData  = response.data;
 
     return {
       data:       apiData.Data?.items ?? [],
@@ -31,13 +30,35 @@ export const productService = {
     return response.data;
   },
 
-  // POST /api/admin/products
-  createProduct: async (data) => {
-    const response = await axiosInstance.post(ADMIN_BASE, data);
+  // POST /api/admin/products  — multipart/form-data زي الـ Collection بالظبط
+  createProduct: async (formValues) => {
+    const fd = new FormData();
+
+    fd.append("name", formValues.name);
+    fd.append("details", formValues.details || "");
+    fd.append("price", formValues.price);
+    fd.append("category", formValues.category);
+    fd.append("isActive", formValues.isActive);
+    fd.append("isMostRequested", formValues.isMostRequested);
+
+    if (formValues.offerPrice)   fd.append("offerPrice", formValues.offerPrice);
+    if (formValues.offerEndDate) fd.append("offerEndDate", formValues.offerEndDate);
+    if (formValues.sizes)        fd.append("sizes", JSON.stringify(formValues.sizes));
+
+    // الصور - ملفات حقيقية
+    (formValues.images || []).forEach((file) => {
+      fd.append("images", file); // نفس الـ key "images" في الـ Collection
+    });
+
+    // مهم جدًا: متحطش Content-Type يدوي هنا — سيب axios يحطه لوحده
+    // عشان يضيف الـ boundary الصحيح لملفات الـ multipart
+    const response = await axiosInstance.post(ADMIN_BASE, fd, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
     return response.data;
   },
 
-  // PATCH /api/admin/products/:id
+  // PATCH /api/admin/products/:id — الـ Collection بتوضح إنه JSON عادي (مفيهوش صور)
   updateProduct: async (id, data) => {
     const response = await axiosInstance.patch(`${ADMIN_BASE}/${id}`, data);
     return response.data;

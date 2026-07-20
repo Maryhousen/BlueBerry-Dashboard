@@ -18,20 +18,33 @@ const ProductModal = ({
     category: "",
     isActive: true,
     isMostRequested: false,
+    sizes: [],
     images: [],
   });
 
+  const [previews, setPreviews] = useState([]);
   const [errors, setErrors] = useState({});
+  const [generalErrors, setGeneralErrors] = useState([]);
 
   useEffect(() => {
-  if (product) {
-    setFormData({
-      ...product,
-      category: typeof product.category === "object"
-        ? product.category?._id || ""
-        : product.category || "",
-      images: product.images?.length ? product.images : [""],
-    });
+    if (product) {
+      setFormData({
+        name: product.name || "",
+        details: product.details || "",
+        price: product.price ?? "",
+        offerPrice: product.offerPrice ?? "",
+        offerEndDate: product.offerEndDate ? product.offerEndDate.split("T")[0] : "",
+        category: typeof product.category === "object"
+          ? product.category?._id || ""
+          : product.category || "",
+        isActive: product.isActive ?? true,
+        isMostRequested: product.isMostRequested ?? false,
+        sizes: product.sizes?.length ? product.sizes : [],
+        images: [], // ملفات جديدة فاضية، الصور القديمة بتتعرض من previews بس
+      });
+      setPreviews(product.images || []);
+      setErrors({});
+      setGeneralErrors([]);
     } else {
       resetForm();
     }
@@ -47,9 +60,12 @@ const ProductModal = ({
       category: "",
       isActive: true,
       isMostRequested: false,
-      images: [""],
+      sizes: [],
+      images: [],
     });
+    setPreviews([]);
     setErrors({});
+    setGeneralErrors([]);
   };
 
   const validateForm = () => {
@@ -57,6 +73,9 @@ const ProductModal = ({
     if (!formData.name.trim()) newErrors.name = "اسم المنتج مطلوب";
     if (!formData.price) newErrors.price = "السعر مطلوب";
     if (!formData.category) newErrors.category = "الفئة مطلوبة";
+    if (formData.details && formData.details.trim().length < 5) {
+      newErrors.details = "الوصف يجب أن يكون 5 أحرف على الأقل";
+    }
     return newErrors;
   };
 
@@ -71,26 +90,59 @@ const ProductModal = ({
     }
   };
 
-  // تعديل رابط صورة موجود
-  const handleImageUrlChange = (index, value) => {
+  const handleFilesChange = (e) => {
+    const files = Array.from(e.target.files);
+    setFormData((prev) => ({ ...prev, images: files }));
+    setPreviews(files.map((file) => URL.createObjectURL(file)));
+  };
+
+  const handleAddSize = () => {
+    setFormData((prev) => ({
+      ...prev,
+      sizes: [...prev.sizes, { size: "", price: "" }],
+    }));
+  };
+
+  const handleSizeChange = (index, field, value) => {
     setFormData((prev) => {
-      const updated = [...prev.images];
-      updated[index] = value;
-      return { ...prev, images: updated };
+      const updated = [...prev.sizes];
+      updated[index] = { ...updated[index], [field]: value };
+      return { ...prev, sizes: updated };
     });
   };
 
-  // إضافة حقل رابط جديد
-  const handleAddImageField = () => {
-    setFormData((prev) => ({ ...prev, images: [...prev.images, ""] }));
+  const handleRemoveSize = (index) => {
+    setFormData((prev) => ({
+      ...prev,
+      sizes: prev.sizes.filter((_, i) => i !== index),
+    }));
   };
 
-  // حذف حقل رابط
-  const handleRemoveImageField = (index) => {
-    setFormData((prev) => {
-      const updated = prev.images.filter((_, i) => i !== index);
-      return { ...prev, images: updated.length ? updated : [""] };
-    });
+  const handleApiErrors = (err) => {
+    const apiErrors = err?.response?.data?.Data;
+
+    if (Array.isArray(apiErrors) && apiErrors.length > 0) {
+      const fieldErrors = {};
+      const otherMessages = [];
+
+      apiErrors.forEach(({ field, message }) => {
+        if (field?.startsWith("sizes.")) {
+          const index = field.split(".")[1];
+          fieldErrors[`sizes_${index}`] = message;
+        } else if (field && field in formData) {
+          fieldErrors[field] = message;
+        } else {
+          otherMessages.push(message);
+        }
+      });
+
+      setErrors((prev) => ({ ...prev, ...fieldErrors }));
+      setGeneralErrors(otherMessages);
+    } else {
+      const fallbackMessage =
+        err?.response?.data?.Message || err?.message || "حدث خطأ أثناء الحفظ";
+      setGeneralErrors([fallbackMessage]);
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -102,197 +154,139 @@ const ProductModal = ({
       return;
     }
 
+    setErrors({});
+    setGeneralErrors([]);
+
     try {
-      // نشيل أي روابط فاضية قبل البعت
-      const payload = {
-        ...formData,
-        images: formData.images.filter((url) => url.trim() !== ""),
-      };
-      await onSave(payload);
+      await onSave(formData);
       resetForm();
       onClose();
     } catch (err) {
-      setErrors({ submit: err.message });
+      handleApiErrors(err);
     }
   };
 
   if (!isOpen) return null;
 
   return (
-    <div
-      className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
-      onClick={onClose}
-    >
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={onClose}>
       <div
         className="bg-white rounded-xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
         dir="rtl"
       >
-        {/* Header */}
         <div className="sticky top-0 flex justify-between items-center p-6 border-b border-[#C8D8EE] bg-white">
           <h2 className="text-xl font-bold text-[#1a2e4a]">
             {product ? "تعديل المنتج" : "إضافة منتج جديد"}
           </h2>
-          <button
-            onClick={onClose}
-            className="p-2 hover:bg-gray-100 rounded-lg transition"
-          >
+          <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg transition">
             <CloseIcon className="w-6 h-6 text-gray-600" />
           </button>
         </div>
 
-        {/* Form */}
         <form onSubmit={handleSubmit} className="p-6 space-y-6">
-          {errors.submit && (
-            <div className="p-3 bg-red-100 text-red-700 rounded-lg text-sm">
-              {errors.submit}
+          {generalErrors.length > 0 && (
+            <div className="p-3 bg-red-100 text-red-700 rounded-lg text-sm space-y-1">
+              {generalErrors.map((msg, i) => <p key={i}>{msg}</p>)}
             </div>
           )}
 
-          {/* الصور — روابط نصية متعددة */}
+          {/* الصور */}
           <div>
-            <label className="block text-sm font-semibold text-[#1a2e4a] mb-2">
-              روابط صور المنتج
-            </label>
-
-            <div className="space-y-3">
-              {formData.images.map((url, index) => (
-                <div key={index} className="flex items-start gap-3">
-                  {url && (
-                    <img
-                      src={url}
-                      alt={`preview-${index}`}
-                      className="w-16 h-16 object-cover rounded-lg border border-[#C8D8EE] shrink-0"
-                      onError={(e) => { e.target.style.display = "none"; }}
-                    />
-                  )}
-
-                  <div className="flex-1">
-                    <input
-                      type="text"
-                      value={url}
-                      onChange={(e) => handleImageUrlChange(index, e.target.value)}
-                      placeholder="https://example.com/image.jpg"
-                      className="w-full px-4 py-3 border border-[#C8D8EE] rounded-lg focus:outline-none focus:border-[#3F5E8C]"
-                    />
-                  </div>
-
-                  {formData.images.length > 1 && (
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveImageField(index)}
-                      className="px-3 py-3 text-red-500 hover:bg-red-50 rounded-lg transition shrink-0"
-                      title="حذف الرابط"
-                    >
-                      حذف
-                    </button>
-                  )}
-                </div>
-              ))}
-            </div>
-
-            <button
-              type="button"
-              onClick={handleAddImageField}
-              className="mt-3 px-4 py-2 text-sm font-semibold text-[#3F5E8C] bg-[#E8EFF8] hover:bg-[#C8D8EE] rounded-lg transition"
-            >
-              + إضافة رابط صورة آخر
-            </button>
+            <label className="block text-sm font-semibold text-[#1a2e4a] mb-2">صور المنتج</label>
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              onChange={handleFilesChange}
+              className="w-full px-4 py-3 border border-[#C8D8EE] rounded-lg focus:outline-none focus:border-[#3F5E8C]"
+            />
+            {previews.length > 0 && (
+              <div className="flex flex-wrap gap-3 mt-3">
+                {previews.map((src, i) => (
+                  <img key={i} src={src} alt={`preview-${i}`} className="w-16 h-16 object-cover rounded-lg border border-[#C8D8EE]" />
+                ))}
+              </div>
+            )}
+            {product && (
+              <p className="text-xs text-[#7A9BBF] mt-1">
+                * اختيار صور جديدة هيستبدل الصور القديمة
+              </p>
+            )}
           </div>
 
           {/* الاسم */}
           <div>
-            <label className="block text-sm font-semibold text-[#1a2e4a] mb-2">
-              اسم المنتج
-            </label>
+            <label className="block text-sm font-semibold text-[#1a2e4a] mb-2">اسم المنتج</label>
             <input
               type="text"
               name="name"
               value={formData.name}
               onChange={handleChange}
               className={`w-full px-4 py-3 border rounded-lg focus:outline-none ${
-                errors.name
-                  ? "border-red-500 focus:border-red-500"
-                  : "border-[#C8D8EE] focus:border-[#3F5E8C]"
+                errors.name ? "border-red-500 focus:border-red-500" : "border-[#C8D8EE] focus:border-[#3F5E8C]"
               }`}
               placeholder="أدخل اسم المنتج"
             />
-            {errors.name && (
-              <p className="text-red-500 text-sm mt-1">{errors.name}</p>
-            )}
+            {errors.name && <p className="text-red-500 text-sm mt-1">{errors.name}</p>}
           </div>
 
           {/* الوصف */}
           <div>
-            <label className="block text-sm font-semibold text-[#1a2e4a] mb-2">
-              الوصف
-            </label>
+            <label className="block text-sm font-semibold text-[#1a2e4a] mb-2">الوصف</label>
             <textarea
               name="details"
               value={formData.details}
               onChange={handleChange}
               rows="4"
-              className="w-full px-4 py-3 border border-[#C8D8EE] rounded-lg focus:outline-none focus:border-[#3F5E8C]"
+              className={`w-full px-4 py-3 border rounded-lg focus:outline-none ${
+                errors.details ? "border-red-500 focus:border-red-500" : "border-[#C8D8EE] focus:border-[#3F5E8C]"
+              }`}
               placeholder="أدخل وصف المنتج"
             />
+            {errors.details && <p className="text-red-500 text-sm mt-1">{errors.details}</p>}
           </div>
 
           {/* السعر والفئة */}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-semibold text-[#1a2e4a] mb-2">
-                السعر
-              </label>
+              <label className="block text-sm font-semibold text-[#1a2e4a] mb-2">السعر</label>
               <input
                 type="number"
                 name="price"
                 value={formData.price}
                 onChange={handleChange}
                 className={`w-full px-4 py-3 border rounded-lg focus:outline-none ${
-                  errors.price
-                    ? "border-red-500 focus:border-red-500"
-                    : "border-[#C8D8EE] focus:border-[#3F5E8C]"
+                  errors.price ? "border-red-500 focus:border-red-500" : "border-[#C8D8EE] focus:border-[#3F5E8C]"
                 }`}
                 placeholder="0.00"
               />
-              {errors.price && (
-                <p className="text-red-500 text-sm mt-1">{errors.price}</p>
-              )}
+              {errors.price && <p className="text-red-500 text-sm mt-1">{errors.price}</p>}
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-[#1a2e4a] mb-2">
-                الفئة
-              </label>
+              <label className="block text-sm font-semibold text-[#1a2e4a] mb-2">الفئة</label>
               <select
                 name="category"
                 value={formData.category}
                 onChange={handleChange}
                 className={`w-full px-4 py-3 border rounded-lg focus:outline-none ${
-                  errors.category
-                    ? "border-red-500 focus:border-red-500"
-                    : "border-[#C8D8EE] focus:border-[#3F5E8C]"
+                  errors.category ? "border-red-500 focus:border-red-500" : "border-[#C8D8EE] focus:border-[#3F5E8C]"
                 }`}
               >
                 <option value="">اختر الفئة</option>
                 {categories?.map((cat) => (
-                  <option key={cat._id} value={cat._id}>
-                    {cat.name}
-                  </option>
+                  <option key={cat._id} value={cat._id}>{cat.name}</option>
                 ))}
               </select>
-              {errors.category && (
-                <p className="text-red-500 text-sm mt-1">{errors.category}</p>
-              )}
+              {errors.category && <p className="text-red-500 text-sm mt-1">{errors.category}</p>}
             </div>
           </div>
 
-          {/* سعر العرض */}
+          {/* سعر العرض وتاريخه */}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-semibold text-[#1a2e4a] mb-2">
-                سعر العرض
-              </label>
+              <label className="block text-sm font-semibold text-[#1a2e4a] mb-2">سعر العرض</label>
               <input
                 type="number"
                 name="offerPrice"
@@ -302,11 +296,8 @@ const ProductModal = ({
                 placeholder="0.00"
               />
             </div>
-
             <div>
-              <label className="block text-sm font-semibold text-[#1a2e4a] mb-2">
-                نهاية العرض
-              </label>
+              <label className="block text-sm font-semibold text-[#1a2e4a] mb-2">نهاية العرض</label>
               <input
                 type="date"
                 name="offerEndDate"
@@ -317,49 +308,71 @@ const ProductModal = ({
             </div>
           </div>
 
+          {/* الأحجام والأسعار */}
+          <div>
+            <label className="block text-sm font-semibold text-[#1a2e4a] mb-2">
+              أحجام وأسعار إضافية (اختياري)
+            </label>
+            <div className="space-y-2">
+              {formData.sizes.map((s, i) => (
+                <div key={i}>
+                  <div className="flex gap-2 items-center">
+                    <select
+                      value={s.size}
+                      onChange={(e) => handleSizeChange(i, "size", e.target.value)}
+                      className={`w-1/3 px-3 py-2 border rounded-lg text-sm ${
+                        errors[`sizes_${i}`] ? "border-red-500" : "border-[#C8D8EE]"
+                      }`}
+                    >
+                      <option value="">الحجم</option>
+                      <option value="1">1</option>
+                      <option value="2">2</option>
+                      <option value="3">3</option>
+                    </select>
+                    <input
+                      type="number"
+                      placeholder="السعر"
+                      value={s.price}
+                      onChange={(e) => handleSizeChange(i, "price", e.target.value)}
+                      className="w-1/3 px-3 py-2 border border-[#C8D8EE] rounded-lg text-sm"
+                    />
+                    <button type="button" onClick={() => handleRemoveSize(i)} className="text-red-500 text-sm px-2">
+                      حذف
+                    </button>
+                  </div>
+                  {errors[`sizes_${i}`] && (
+                    <p className="text-red-500 text-xs mt-1">{errors[`sizes_${i}`]}</p>
+                  )}
+                </div>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={handleAddSize}
+              className="mt-2 px-4 py-2 text-sm font-semibold text-[#3F5E8C] bg-[#E8EFF8] hover:bg-[#C8D8EE] rounded-lg transition"
+            >
+              + إضافة حجم
+            </button>
+          </div>
+
           {/* Checkboxes */}
           <div className="flex gap-6">
             <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                name="isActive"
-                checked={formData.isActive}
-                onChange={handleChange}
-                className="w-4 h-4"
-              />
-              <span className="text-sm text-[#1a2e4a] font-semibold">
-                نشط
-              </span>
+              <input type="checkbox" name="isActive" checked={formData.isActive} onChange={handleChange} className="w-4 h-4" />
+              <span className="text-sm text-[#1a2e4a] font-semibold">نشط</span>
             </label>
-
             <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                name="isMostRequested"
-                checked={formData.isMostRequested}
-                onChange={handleChange}
-                className="w-4 h-4"
-              />
-              <span className="text-sm text-[#1a2e4a] font-semibold">
-                مميز (الأكثر طلباً)
-              </span>
+              <input type="checkbox" name="isMostRequested" checked={formData.isMostRequested} onChange={handleChange} className="w-4 h-4" />
+              <span className="text-sm text-[#1a2e4a] font-semibold">مميز (الأكثر طلباً)</span>
             </label>
           </div>
 
           {/* Buttons */}
           <div className="flex gap-3 pt-6 border-t border-[#C8D8EE]">
-            <button
-              type="button"
-              onClick={onClose}
-              className="flex-1 px-4 py-3 border border-[#C8D8EE] rounded-lg text-[#3F5E8C] font-semibold hover:bg-[#F0F4FA] transition"
-            >
+            <button type="button" onClick={onClose} className="flex-1 px-4 py-3 border border-[#C8D8EE] rounded-lg text-[#3F5E8C] font-semibold hover:bg-[#F0F4FA] transition">
               إلغاء
             </button>
-            <button
-              type="submit"
-              disabled={loading}
-              className="flex-1 px-4 py-3 bg-[#3F5E8C] text-white rounded-lg font-semibold hover:bg-[#2d4563] disabled:opacity-50 transition"
-            >
+            <button type="submit" disabled={loading} className="flex-1 px-4 py-3 bg-[#3F5E8C] text-white rounded-lg font-semibold hover:bg-[#2d4563] disabled:opacity-50 transition">
               {loading ? "جاري الحفظ..." : product ? "تحديث" : "إضافة"}
             </button>
           </div>

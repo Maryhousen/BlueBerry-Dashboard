@@ -3,7 +3,6 @@ import { useCategories } from "../../Categories/hooks/UseCategories";
 import { useProducts } from "../../Product/hooks/UseProducts";
 
 const LINK_TYPES = ["Product", "Category", "None"];
-const STATUSES   = ["Active", "Inactive"];
 
 const BannerModal = ({ isOpen, onClose, onSubmit, banner, loading }) => {
   const [form, setForm] = useState({
@@ -11,10 +10,8 @@ const BannerModal = ({ isOpen, onClose, onSubmit, banner, loading }) => {
     imageUrl: "",
     link:     [],
     linkType: "None",
-    status:   "Active",
   });
 
-  // الهوكس بتجيب الداتا
   const { categories, loading: categoriesLoading } = useCategories();
   const { products, loading: productsLoading, fetchProducts } = useProducts();
 
@@ -25,22 +22,18 @@ const BannerModal = ({ isOpen, onClose, onSubmit, banner, loading }) => {
         imageUrl: banner.imageUrl || "",
         link:     banner.link     || [],
         linkType: banner.linkType || "None",
-        status:   banner.status   || "Active",
       });
     } else {
-      setForm({ title: "", imageUrl: "", link: [], linkType: "None", status: "Active" });
+      setForm({ title: "", imageUrl: "", link: [], linkType: "None" });
     }
   }, [banner, isOpen]);
 
-  // useProducts ملوش auto-fetch، فلازم نناديها بنفسنا لما linkType يبقى Product
-  // limit: 50 لأن السيرفر بيرفض أي limit أكبر من 50
   useEffect(() => {
     if (form.linkType === "Product") {
       fetchProducts({ limit: 50 });
     }
   }, [form.linkType, fetchProducts]);
 
-  // نحدد مصدر الخيارات حسب linkType
   const options =
     form.linkType === "Category" ? categories :
     form.linkType === "Product"  ? products   :
@@ -56,7 +49,6 @@ const BannerModal = ({ isOpen, onClose, onSubmit, banner, loading }) => {
     setForm((prev) => ({ ...prev, [name]: value }));
   };
 
-  // لما الـ linkType يتغير، نفضي الـ link القديم عشان منبعتش ID غلط من نوع مختلف
   const handleLinkTypeChange = (e) => {
     setForm((prev) => ({ ...prev, linkType: e.target.value, link: [] }));
   };
@@ -69,8 +61,15 @@ const BannerModal = ({ isOpen, onClose, onSubmit, banner, loading }) => {
   const handleSubmit = (e) => {
     e.preventDefault();
     const payload = { ...form };
-    // لو linkType = None متبعتش link
-    if (payload.linkType === "None") { payload.link = []; delete payload.linkType; }
+
+    // لو linkType = None متبعتش link و linkType خالص، زي ما الـ Collection مش موضحاه
+    if (payload.linkType === "None") {
+      payload.link = [];
+      delete payload.linkType;
+    }
+
+    // في حالة الـ Update، الـ Collection بتوضح إننا نبعت link بس
+    // فلو التعديل مش شامل تغيير الصورة/العنوان ممكن تبعت link بس هنا لو حابب تدقق أكتر
     onSubmit(payload);
   };
 
@@ -126,7 +125,7 @@ const BannerModal = ({ isOpen, onClose, onSubmit, banner, loading }) => {
             </select>
           </div>
 
-          {/* Link Select — dropdown بالاسم بدل كتابة ID */}
+          {/* Link Select */}
           {form.linkType !== "None" && (
             <div className="flex flex-col gap-1.5">
               <label className="text-sm font-semibold text-[#1a2e4a]">
@@ -149,19 +148,6 @@ const BannerModal = ({ isOpen, onClose, onSubmit, banner, loading }) => {
               </select>
             </div>
           )}
-
-          {/* Status */}
-          <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-semibold text-[#1a2e4a]">الحالة</label>
-            <select
-              name="status"
-              value={form.status}
-              onChange={handleChange}
-              className="px-3 py-2.5 border border-[#C8D8EE] rounded-lg text-sm outline-none focus:border-[#3F5E8C] transition bg-white"
-            >
-              {STATUSES.map((s) => <option key={s} value={s}>{s === "Active" ? "نشط" : "غير نشط"}</option>)}
-            </select>
-          </div>
 
           {/* Actions */}
           <div className="flex justify-start gap-2.5 mt-2">

@@ -12,6 +12,9 @@ export const useProducts = () => {
     from: 0,
     to: 0,
   });
+const [singleProduct, setSingleProduct] = useState(null);
+const [singleLoading, setSingleLoading] = useState(false);
+
 
   // جلب قائمة المنتجات
   const fetchProducts = useCallback(async (filters = {}) => {
@@ -102,6 +105,20 @@ export const useProducts = () => {
     }
   }, []);
 
+const fetchProductById = async (id) => {
+  setSingleLoading(true);
+  try {
+    const res = await productService.getProduct(id);
+    setSingleProduct(res.Data || res.data || null);
+    return res;
+  } catch (err) {
+    console.error("Error fetching product:", err);
+    setSingleProduct(null);
+  } finally {
+    setSingleLoading(false);
+  }
+};
+
   return {
     products,
     loading,
@@ -112,5 +129,8 @@ export const useProducts = () => {
     updateProduct,
     createProduct,
     toggleFeatured,
+    fetchProductById,
+    singleProduct,      
+    singleLoading,   
   };
 };

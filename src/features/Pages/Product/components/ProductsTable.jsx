@@ -5,6 +5,7 @@ import {
   DeleteIcon,
   StarIcon,
   CheckCircleIcon,
+  ShowIcon,
 } from "../../../../shared/components/Icons";
 
 const ProductsTable = ({
@@ -16,6 +17,7 @@ const ProductsTable = ({
   onPageChange,
   pagination,
   onSearch,
+  onView,
 }) => {
   const columns = [
     {
@@ -73,11 +75,19 @@ const ProductsTable = ({
         </div>
       ),
     },
-    {
+   {
       key: "actions",
       label: "الإجراءات",
       render: (row) => (
         <div className="flex gap-2">
+          <button
+            onClick={() => onView(row)}
+            className="p-2 hover:bg-blue-50 rounded-lg transition text-[#3F5E8C]"
+            title="عرض التفاصيل"
+          >
+            <ShowIcon className="w-4 h-4" />
+          </button>
+
           <button
             onClick={() => onEdit(row)}
             className="p-2 hover:bg-blue-100 rounded-lg transition text-[#3F5E8C]"

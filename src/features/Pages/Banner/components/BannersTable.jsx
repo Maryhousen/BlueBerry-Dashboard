@@ -50,11 +50,11 @@ const BannersTable = ({ banners, onEdit, onDelete }) => {
                 {/* Status */}
                 <td className="px-5 py-4">
                   <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
-                    banner.status === "Active"
+                    banner.isActive === true
                       ? "bg-green-50 text-green-600"
                       : "bg-red-50 text-red-500"
                   }`}>
-                    {banner.status === "Active" ? "نشط" : "غير نشط"}
+                    {banner.isActive === true ? "نشط" : "غير نشط"}
                   </span>
                 </td>
 

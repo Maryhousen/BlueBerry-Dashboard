@@ -410,3 +410,19 @@ export const PhoneIcon = ({ className = "w-6 h-6" }) => (
     />
   </svg>
 );
+
+export const SendIcon = ({ className = "w-6 h-6" }) => (
+  <svg
+    className={className}
+    fill="none"
+    stroke="currentColor"
+    viewBox="0 0 24 24"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={2}
+      d="M3 20l18-8L3 4v6l13 2-13 2v6z"
+    />
+  </svg>
+);
