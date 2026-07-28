@@ -73,9 +73,6 @@ const ProductModal = ({
     if (!formData.name.trim()) newErrors.name = "اسم المنتج مطلوب";
     if (!formData.price) newErrors.price = "السعر مطلوب";
     if (!formData.category) newErrors.category = "الفئة مطلوبة";
-    if (formData.details && formData.details.trim().length < 5) {
-      newErrors.details = "الوصف يجب أن يكون 5 أحرف على الأقل";
-    }
     return newErrors;
   };
 
@@ -325,9 +322,9 @@ const ProductModal = ({
                       }`}
                     >
                       <option value="">الحجم</option>
-                      <option value="1">1</option>
-                      <option value="2">2</option>
-                      <option value="3">3</option>
+                      <option value="صغير">صغير</option>
+                      <option value="متوسط">متوسط</option>
+                      <option value="كبير">كبير</option>
                     </select>
                     <input
                       type="number"

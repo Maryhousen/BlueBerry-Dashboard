@@ -16,14 +16,20 @@ export const bannersService = {
   },
 
   // POST /api/admin/banners
+  // data لازم تكون FormData (فيها title, linkType, link, image)
   create: async (data) => {
-    const response = await axiosInstance.post(BANNERS_URL, data);
+    const response = await axiosInstance.post(BANNERS_URL, data, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
     return response.data;
   },
 
   // PATCH /api/admin/banners/:id
+  // data لازم تكون FormData برضه، والصورة اختيارية هنا
   update: async (id, data) => {
-    const response = await axiosInstance.patch(`${BANNERS_URL}/${id}`, data);
+    const response = await axiosInstance.patch(`${BANNERS_URL}/${id}`, data, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
     return response.data;
   },
 

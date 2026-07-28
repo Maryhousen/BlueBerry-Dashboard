@@ -58,9 +58,29 @@ export const productService = {
     return response.data;
   },
 
-  // PATCH /api/admin/products/:id — الـ Collection بتوضح إنه JSON عادي (مفيهوش صور)
-  updateProduct: async (id, data) => {
-    const response = await axiosInstance.patch(`${ADMIN_BASE}/${id}`, data);
+ 
+  updateProduct: async (id, formValues) => {
+    const fd = new FormData();
+
+    fd.append("name", formValues.name);
+    fd.append("details", formValues.details || "");
+    fd.append("price", formValues.price);
+    fd.append("category", formValues.category);
+    fd.append("isActive", formValues.isActive);
+    fd.append("isMostRequested", formValues.isMostRequested);
+
+    if (formValues.offerPrice)   fd.append("offerPrice", formValues.offerPrice);
+    if (formValues.offerEndDate) fd.append("offerEndDate", formValues.offerEndDate);
+    if (formValues.sizes)        fd.append("sizes", JSON.stringify(formValues.sizes));
+
+    // الصور بتتبعت بس لو المستخدم اختار صور جديدة
+    (formValues.images || []).forEach((file) => {
+      fd.append("images", file);
+    });
+
+    const response = await axiosInstance.patch(`${ADMIN_BASE}/${id}`, fd, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
     return response.data;
   },
 

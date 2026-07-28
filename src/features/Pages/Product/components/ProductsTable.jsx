@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useRef, useState } from "react";
 import ImagePreview from "../../../../shared/components/ImagePreview";
 import {
   EditIcon,
@@ -19,6 +19,37 @@ const ProductsTable = ({
   onSearch,
   onView,
 }) => {
+
+  const [searchInput, setSearchInput] = useState("");
+const debounceRef = useRef(null);
+
+const triggerSearch = (value) => {
+  onSearch(value);
+};
+
+const handleSearchChange = (e) => {
+  const value = e.target.value;
+  setSearchInput(value);
+
+  // debounce اختياري: يبحث تلقائي بعد وقفة كتابة
+  if (debounceRef.current) clearTimeout(debounceRef.current);
+  debounceRef.current = setTimeout(() => {
+    triggerSearch(value);
+  }, 500);
+};
+
+const handleSearchKeyDown = (e) => {
+  if (e.key === "Enter") {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    triggerSearch(searchInput);
+  }
+};
+
+const handleSearchClick = () => {
+  if (debounceRef.current) clearTimeout(debounceRef.current);
+  triggerSearch(searchInput);
+};
+
   const columns = [
     {
       key: "image",
@@ -132,7 +163,7 @@ const ProductsTable = ({
       className="relative flex flex-col w-full bg-white border border-[#C8D8EE] shadow-[0_2px_12px_rgba(63,94,140,0.08)] rounded-xl overflow-hidden"
     >
       {/* Header */}
-      <div className="w-full flex justify-between items-center px-5 py-4 border-b border-[#C8D8EE] bg-white">
+      <div className="w-full flex justify-between flex-wrap items-center px-5 py-4 border-b border-[#C8D8EE] bg-white">
         <div>
           <h3 className="text-lg font-bold text-[#1a2e4a]">المنتجات</h3>
           <p className="text-sm text-[#7A9BBF] mt-0.5">
@@ -141,36 +172,40 @@ const ProductsTable = ({
         </div>
 
         {onSearch && (
-          <div className="relative w-full max-w-xs">
-            <input
-              onChange={(e) => onSearch(e.target.value)}
-              placeholder="ابحث عن منتج..."
-              dir="rtl"
-              className="
-                w-full pr-10 pl-4 h-10 text-sm
-                bg-[#F0F4FA] border border-[#C8D8EE] rounded-xl
-                text-[#1a2e4a] placeholder-[#7A9BBF]
-                focus:outline-none focus:border-[#3F5E8C]
-                transition-colors
-              "
-            />
-            <span className="absolute right-3 top-2.5 text-[#7A9BBF]">
-              <svg
-                className="w-4 h-4"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                />
-              </svg>
-            </span>
+          <div className="relative w-full max-w-xs flex gap-2">
+            <div className="relative flex-1">
+              <input
+                value={searchInput}
+                onChange={handleSearchChange}
+                onKeyDown={handleSearchKeyDown}
+                placeholder="ابحث عن منتج..."
+                dir="rtl"
+                className="
+                  w-full pr-10 pl-4 h-10 text-sm
+                  bg-[#F0F4FA] border border-[#C8D8EE] rounded-xl
+                  text-[#1a2e4a] placeholder-[#7A9BBF]
+                  focus:outline-none focus:border-[#3F5E8C]
+                  transition-colors
+                "
+              />
+              <span className="absolute right-3 top-2.5 text-[#7A9BBF]">
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </span>
+            </div>
+
+            <button
+              onClick={handleSearchClick}
+              className="px-4 h-10 bg-[#3F5E8C] text-white rounded-xl text-sm font-semibold hover:bg-[#2d4563] transition"
+            >
+              بحث
+            </button>
           </div>
         )}
+
+
       </div>
 
       {/* Empty State */}

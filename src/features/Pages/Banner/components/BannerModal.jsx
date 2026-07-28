@@ -7,10 +7,12 @@ const LINK_TYPES = ["Product", "Category", "None"];
 const BannerModal = ({ isOpen, onClose, onSubmit, banner, loading }) => {
   const [form, setForm] = useState({
     title:    "",
-    imageUrl: "",
     link:     [],
     linkType: "None",
   });
+
+  const [imageFile, setImageFile] = useState(null);     // الملف الفعلي اللي هيتبعت
+  const [imagePreview, setImagePreview] = useState(""); // الرابط اللي بيتعرض في الـ preview
 
   const { categories, loading: categoriesLoading } = useCategories();
   const { products, loading: productsLoading, fetchProducts } = useProducts();
@@ -19,14 +21,26 @@ const BannerModal = ({ isOpen, onClose, onSubmit, banner, loading }) => {
     if (banner) {
       setForm({
         title:    banner.title    || "",
-        imageUrl: banner.imageUrl || "",
         link:     banner.link     || [],
         linkType: banner.linkType || "None",
       });
+      setImagePreview(banner.imageUrl || "");
+      setImageFile(null);
     } else {
-      setForm({ title: "", imageUrl: "", link: [], linkType: "None" });
+      setForm({ title: "", link: [], linkType: "None" });
+      setImagePreview("");
+      setImageFile(null);
     }
   }, [banner, isOpen]);
+
+  // تنظيف الـ object URL لما الكومبوننت يتقفل أو الصورة تتغير، عشان نتجنب memory leak
+  useEffect(() => {
+    return () => {
+      if (imagePreview && imagePreview.startsWith("blob:")) {
+        URL.revokeObjectURL(imagePreview);
+      }
+    };
+  }, [imagePreview]);
 
   useEffect(() => {
     if (form.linkType === "Product") {
@@ -49,6 +63,19 @@ const BannerModal = ({ isOpen, onClose, onSubmit, banner, loading }) => {
     setForm((prev) => ({ ...prev, [name]: value }));
   };
 
+  const handleImageChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // تنظيف الـ preview القديم لو كان blob
+    if (imagePreview && imagePreview.startsWith("blob:")) {
+      URL.revokeObjectURL(imagePreview);
+    }
+
+    setImageFile(file);
+    setImagePreview(URL.createObjectURL(file));
+  };
+
   const handleLinkTypeChange = (e) => {
     setForm((prev) => ({ ...prev, linkType: e.target.value, link: [] }));
   };
@@ -60,17 +87,24 @@ const BannerModal = ({ isOpen, onClose, onSubmit, banner, loading }) => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    const payload = { ...form };
 
-    // لو linkType = None متبعتش link و linkType خالص، زي ما الـ Collection مش موضحاه
-    if (payload.linkType === "None") {
-      payload.link = [];
-      delete payload.linkType;
+    const formData = new FormData();
+    formData.append("title", form.title);
+
+    if (form.linkType !== "None") {
+      formData.append("linkType", form.linkType);
+      if (form.link?.[0]) {
+        formData.append("link", form.link[0]);
+      }
     }
 
-    // في حالة الـ Update، الـ Collection بتوضح إننا نبعت link بس
-    // فلو التعديل مش شامل تغيير الصورة/العنوان ممكن تبعت link بس هنا لو حابب تدقق أكتر
-    onSubmit(payload);
+    // بنبعت الملف بس لو المستخدم اختار صورة جديدة فعلاً
+    // (في حالة التعديل من غير تغيير الصورة، مش هنبعت حاجة والباك إند هيسيب القديمة)
+    if (imageFile) {
+      formData.append("image", imageFile);
+    }
+
+    onSubmit(formData);
   };
 
   if (!isOpen) return null;
@@ -96,19 +130,22 @@ const BannerModal = ({ isOpen, onClose, onSubmit, banner, loading }) => {
             />
           </div>
 
-          {/* Image URL */}
+          {/* Image Upload */}
           <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-semibold text-[#1a2e4a]">رابط الصورة</label>
+            <label className="text-sm font-semibold text-[#1a2e4a]">صورة البانر</label>
             <input
-              name="imageUrl"
-              value={form.imageUrl}
-              onChange={handleChange}
-              placeholder="https://..."
-              required
-              className="px-3 py-2.5 border border-[#C8D8EE] rounded-lg text-sm outline-none focus:border-[#3F5E8C] focus:ring-2 focus:ring-[#3F5E8C]/10 transition"
+              type="file"
+              accept="image/*"
+              onChange={handleImageChange}
+              required={!banner} // مطلوبة في الإضافة، اختيارية في التعديل
+              className="px-3 py-2.5 border border-[#C8D8EE] rounded-lg text-sm outline-none focus:border-[#3F5E8C] focus:ring-2 focus:ring-[#3F5E8C]/10 transition bg-white file:mr-2 file:px-3 file:py-1.5 file:rounded-md file:border-0 file:bg-[#3F5E8C] file:text-white file:text-sm file:font-semibold file:cursor-pointer"
             />
-            {form.imageUrl && (
-              <img src={form.imageUrl} alt="preview" className="mt-1 w-full h-28 object-cover rounded-lg border border-[#C8D8EE]" />
+            {imagePreview && (
+              <img
+                src={imagePreview}
+                alt="preview"
+                className="mt-1 w-full h-28 object-cover rounded-lg border border-[#C8D8EE]"
+              />
             )}
           </div>
 

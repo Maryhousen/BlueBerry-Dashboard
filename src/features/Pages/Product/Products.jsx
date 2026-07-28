@@ -115,31 +115,22 @@ const Products = () => {
     }
   };
 
-  const handleSaveProduct = async (formData) => {
-    setIsSaving(true);
-    try {
-      if (selectedProduct) {
-        await updateProduct(selectedProduct._id, {
-          name: formData.name,
-          details: formData.details,
-          price: parseFloat(formData.price),
-          offerPrice: formData.offerPrice ? parseFloat(formData.offerPrice) : null,
-          offerEndDate: formData.offerEndDate || null,
-          category: formData.category,
-          isActive: formData.isActive,
-          isMostRequested: formData.isMostRequested,
-        });
-      } else {
-        await createProduct(formData);
-      }
-      fetchProducts({ page: currentPage, limit: 10, name: searchQuery, sort: "newest" });
-    } catch (err) {
-      console.error("Error saving product:", err);
-      throw err;
-    } finally {
-      setIsSaving(false);
+const handleSaveProduct = async (formData) => {
+  setIsSaving(true);
+  try {
+    if (selectedProduct) {
+      await updateProduct(selectedProduct._id, formData);
+    } else {
+      await createProduct(formData);
     }
-  };
+    fetchProducts({ page: currentPage, limit: 10, name: searchQuery, sort: "newest" });
+  } catch (err) {
+    console.error("Error saving product:", err);
+    throw err;
+  } finally {
+    setIsSaving(false);
+  }
+};
 
   const handleToggleFeatured = async (id, isMostRequested) => {
     try {

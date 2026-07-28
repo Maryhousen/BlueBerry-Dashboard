@@ -1,19 +1,29 @@
 import { useState, useEffect } from "react";
 
 const CategoryModal = ({ isOpen, onClose, onSubmit, category, loading }) => {
-  const [form, setForm] = useState({ name: "", image: "", isActive: true });
+  const [form, setForm] = useState({ name: "", image: null, isActive: true });
+  const [preview, setPreview] = useState(null);
 
   useEffect(() => {
     if (category) {
-      setForm({ name: category.name || "", image: category.image || "", isActive: category.isActive ?? true });
+      setForm({ name: category.name || "", image: null, isActive: category.isActive ?? true });
+      setPreview(category.image || null); // يعرض الصورة القديمة من السيرفر
     } else {
-      setForm({ name: "", image: "", isActive: true });
+      setForm({ name: "", image: null, isActive: true });
+      setPreview(null);
     }
   }, [category, isOpen]);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
     setForm((prev) => ({ ...prev, [name]: type === "checkbox" ? checked : value }));
+  };
+
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    setForm((prev) => ({ ...prev, image: file }));
+    setPreview(URL.createObjectURL(file));
   };
 
   const handleSubmit = (e) => {
@@ -52,12 +62,23 @@ const CategoryModal = ({ isOpen, onClose, onSubmit, category, loading }) => {
           <div className="flex flex-col gap-1.5">
             <label className="text-sm font-semibold text-gray-700">الصورة</label>
             <input
-              name="image"
-              value={form.image}
-              onChange={handleChange}
-              placeholder="https://..."
+              type="file"
+              accept="image/*"
+              onChange={handleFileChange}
               className="px-3 py-2.5 border border-gray-300 rounded-lg text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition"
             />
+            {preview && (
+              <img
+                src={preview}
+                alt="preview"
+                className="w-20 h-20 object-cover rounded-lg border border-gray-200 mt-2"
+              />
+            )}
+            {category && (
+              <p className="text-xs text-gray-500">
+                * اختيار صورة جديدة هيستبدل الصورة القديمة
+              </p>
+            )}
           </div>
 
           <label className="flex items-center gap-2.5 cursor-pointer">

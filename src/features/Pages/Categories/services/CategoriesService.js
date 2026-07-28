@@ -15,15 +15,30 @@ export const categoriesService = {
     return response.data;
   },
 
-  // POST /api/admin/categories
-  create: async (data) => {
-    const response = await axiosInstance.post(CATEGORIES_URL, data);
+  // POST /api/admin/categories — multipart/form-data عشان الصورة ملف حقيقي
+  create: async (formValues) => {
+    const fd = new FormData();
+    fd.append("name", formValues.name);
+    fd.append("isActive", formValues.isActive);
+    if (formValues.image) fd.append("image", formValues.image);
+
+    const response = await axiosInstance.post(CATEGORIES_URL, fd, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
     return response.data;
   },
 
   // PATCH /api/admin/categories/:id
-  update: async (id, data) => {
-    const response = await axiosInstance.patch(`${CATEGORIES_URL}/${id}`, data);
+  update: async (id, formValues) => {
+    const fd = new FormData();
+    fd.append("name", formValues.name);
+    fd.append("isActive", formValues.isActive);
+    // بس لو اختار صورة جديدة، لو لأ سيب القديمة زي ما هي في الباك
+    if (formValues.image) fd.append("image", formValues.image);
+
+    const response = await axiosInstance.patch(`${CATEGORIES_URL}/${id}`, fd, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
     return response.data;
   },
 
