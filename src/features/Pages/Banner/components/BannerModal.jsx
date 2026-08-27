@@ -11,8 +11,8 @@ const BannerModal = ({ isOpen, onClose, onSubmit, banner, loading }) => {
     linkType: "None",
   });
 
-  const [imageFile, setImageFile] = useState(null);     // الملف الفعلي اللي هيتبعت
-  const [imagePreview, setImagePreview] = useState(""); // الرابط اللي بيتعرض في الـ preview
+  const [imageFile, setImageFile] = useState(null);    
+  const [imagePreview, setImagePreview] = useState(""); 
 
   const { categories, loading: categoriesLoading } = useCategories();
   const { products, loading: productsLoading, fetchProducts } = useProducts();
