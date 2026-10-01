@@ -3,37 +3,68 @@ import { useBanners } from "./hooks/UseBanners";
 import BannersTable from "./components/BannersTable";
 import BannerModal from "./components/BannerModal";
 import { AddIcon } from "../../../shared/components/Icons";
-import { confirmDelete, showError, showSuccess } from "../../../shared/components/ConfirmDelete";
+import {
+  confirmDelete,
+  showError,
+  showSuccess,
+} from "../../../shared/components/ConfirmDelete";
 
 const Banner = () => {
-  const { banners, loading, error, createBanner, updateBanner, deleteBanner } = useBanners();
+  const {
+    banners,
+    loading,
+    error,
+    createBanner,
+    updateBanner,
+    deleteBanner,
+  } = useBanners();
 
-  const [modalOpen, setModalOpen]         = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
   const [selectedBanner, setSelectedBanner] = useState(null);
-  const [submitting, setSubmitting]       = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
-  const openCreate = () => { setSelectedBanner(null); setModalOpen(true); };
-  const openEdit   = (b)  => { setSelectedBanner(b);    setModalOpen(true); };
-  const closeModal = ()   => { setModalOpen(false); setSelectedBanner(null); };
+  const openCreate = () => {
+    setSelectedBanner(null);
+    setModalOpen(true);
+  };
 
-  const handleSubmit = async (form) => {
+  const openEdit = (banner) => {
+    setSelectedBanner(banner);
+    setModalOpen(true);
+  };
+
+  const closeModal = () => {
+    setModalOpen(false);
+    setSelectedBanner(null);
+  };
+
+  const handleSubmit = async (formData) => {
     setSubmitting(true);
+
     try {
       if (selectedBanner) {
-        await updateBanner(selectedBanner._id, form);
+        await updateBanner(selectedBanner._id, formData);
       } else {
-        await createBanner(form);
+        await createBanner(formData);
       }
+
       closeModal();
     } catch (err) {
-      alert(err?.response?.data?.message || "حدث خطأ");
+      alert(
+        err?.response?.data?.message ||
+          err?.response?.data?.Message ||
+          "حدث خطأ"
+      );
     } finally {
       setSubmitting(false);
     }
   };
 
   const handleDelete = async (id) => {
-    if (!(await confirmDelete("هل أنت متأكد من حذف هذا البانر؟"))) return;
+    if (!(await confirmDelete("هل أنت متأكد من حذف هذا البانر؟"))) {
+      return;
+    }
+
     try {
       await deleteBanner(id);
       showSuccess("تم حذف البانر بنجاح");
@@ -43,15 +74,23 @@ const Banner = () => {
   };
 
   return (
-    <div className="space-y-6 pb-8" dir="rtl" style={{ fontFamily: "'Cairo', sans-serif" }}>
+    <div
+      className="space-y-6 pb-8"
+      dir="rtl"
+      style={{ fontFamily: "'Cairo', sans-serif" }}
+    >
       {/* Header */}
       <div className="flex justify-between items-start">
         <div>
-          <h1 className="text-2xl font-bold text-[#1a2e4a]">البانرات الإعلانية</h1>
+          <h1 className="text-2xl font-bold text-[#1a2e4a]">
+            البانرات الإعلانية
+          </h1>
+
           <p className="text-sm text-[#7A9BBF] mt-1">
             إجمالي {banners.length} بانر
           </p>
         </div>
+
         <button
           onClick={openCreate}
           className="flex items-center gap-2 px-4 py-2.5 bg-[#3F5E8C] text-white font-semibold rounded-lg hover:bg-[#2d4563] transition-colors text-sm"
@@ -75,7 +114,11 @@ const Banner = () => {
           جاري التحميل...
         </div>
       ) : (
-        <BannersTable banners={banners} onEdit={openEdit} onDelete={handleDelete} />
+        <BannersTable
+          banners={banners}
+          onEdit={openEdit}
+          onDelete={handleDelete}
+        />
       )}
 
       {/* Modal */}
