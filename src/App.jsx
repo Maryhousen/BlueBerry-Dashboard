@@ -18,6 +18,7 @@ import Loading from "./shared/components/Loading";
 import ProtectedRoute from "./routes/ProtectedRoute"; 
 import UserDetails from "./features/Pages/Customers/components/UserDetails";
 
+//app function
 function App() {
   return (
     <Suspense fallback={<Loading />}>
