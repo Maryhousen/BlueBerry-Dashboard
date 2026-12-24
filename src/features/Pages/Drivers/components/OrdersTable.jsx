@@ -31,7 +31,9 @@ const OrdersTable = ({ orders, onView }) => {
                 {order.guestDetails?.fullName || order.user?.fullName || "—"}
               </td>
               <td className="px-4 py-3 text-[#3F5E8C]">{order.phone || "—"}</td>
-              <td className="px-4 py-3 text-[#7A9BBF]">{order.items?.length} منتج</td>
+              <td className="px-4 py-3 text-[#7A9BBF]">
+                {(order.items ?? []).reduce((total, item) => total + item.quantity, 0)} منتج
+              </td>
               <td className="px-4 py-3 font-bold text-[#1a2e4a]">
                 {order.finalPrice?.toLocaleString()} ل.س
               </td>

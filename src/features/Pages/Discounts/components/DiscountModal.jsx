@@ -11,7 +11,8 @@ const DiscountModal = ({ isOpen, onClose, onSubmit, loading }) => {
   const [userSearch, setUserSearch]     = useState("");
   const [users, setUsers]               = useState([]);
   const [usersLoading, setUsersLoading] = useState(false);
-  const [selectedUser, setSelectedUser] = useState(null);
+  const [scope, setScope]               = useState("general");
+  const [selectedUsers, setSelectedUsers] = useState([]);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const debounceRef                     = useRef(null);
   const dropdownRef                     = useRef(null);
@@ -19,7 +20,8 @@ const DiscountModal = ({ isOpen, onClose, onSubmit, loading }) => {
   useEffect(() => {
     if (isOpen) {
       setForm({ code: "", discountPercentage: "", maxUsageLimit: "" });
-      setSelectedUser(null);
+      setScope("general");
+      setSelectedUsers([]);
       setUserSearch("");
       setUsers([]);
       setDropdownOpen(false);
@@ -58,15 +60,14 @@ const DiscountModal = ({ isOpen, onClose, onSubmit, loading }) => {
   };
 
   const handleSelectUser = (user) => {
-    setSelectedUser(user);
-    setDropdownOpen(false);
-    setUserSearch("");
+    setSelectedUsers((current) =>
+      current.some((item) => item._id === user._id)
+        ? current.filter((item) => item._id !== user._id)
+        : [...current, user]
+    );
   };
 
-  const handleClearUser = () => {
-    setSelectedUser(null);
-    setUserSearch("");
-  };
+  const handleClearUsers = () => setSelectedUsers([]);
 
 
   const handleSubmit = (e) => {
@@ -74,7 +75,9 @@ const DiscountModal = ({ isOpen, onClose, onSubmit, loading }) => {
     onSubmit({
       code:               form.code.toUpperCase(),
       discountPercentage: Number(form.discountPercentage),
-      assignedUserId:     selectedUser?._id ?? undefined,
+      assignedUserIds: scope === "specific"
+        ? selectedUsers.map((user) => user._id)
+        : [],
       maxUsageLimit:      form.maxUsageLimit ? Number(form.maxUsageLimit) : undefined,
     });
   };
@@ -100,31 +103,47 @@ const DiscountModal = ({ isOpen, onClose, onSubmit, loading }) => {
               className="px-3 py-2.5 border border-[#C8D8EE] rounded-lg text-sm outline-none focus:border-[#3F5E8C] focus:ring-2 focus:ring-[#3F5E8C]/10 transition" />
           </div>
 
-          {/* User Selector */}
-          <div className="flex flex-col gap-1.5" ref={dropdownRef}>
-            <label className="text-sm font-semibold text-[#1a2e4a]">
-              المستخدم <span className="text-[#7A9BBF] font-normal">(اختياري)</span>
-            </label>
+          {/* Scope Selector */}
+          <div className="flex flex-col gap-2">
+            <label className="text-sm font-semibold text-[#1a2e4a]">نطاق الكود</label>
+            <div className="grid grid-cols-2 gap-2 rounded-xl bg-[#F0F4FA] p-1">
+              <button type="button" onClick={() => setScope("general")}
+                className={`rounded-lg px-3 py-2 text-sm font-semibold transition ${scope === "general" ? "bg-white text-[#3F5E8C] shadow" : "text-[#7A9BBF]"}`}>
+                عام للجميع
+              </button>
+              <button type="button" onClick={() => setScope("specific")}
+                className={`rounded-lg px-3 py-2 text-sm font-semibold transition ${scope === "specific" ? "bg-white text-[#3F5E8C] shadow" : "text-[#7A9BBF]"}`}>
+                لمستخدمين محددين
+              </button>
+            </div>
+          </div>
 
-            {selectedUser ? (
-              <div className="flex items-center gap-2.5 px-3 py-2 border border-[#3F5E8C] rounded-lg bg-[#E8EFF8]">
-                <div className="w-7 h-7 rounded-full bg-[#3F5E8C] flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
-                  {selectedUser.fullName?.[0] ?? "؟"}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-[#1a2e4a] truncate">{selectedUser.fullName}</p>
-                  <p className="text-xs text-[#7A9BBF] truncate">{selectedUser.email}</p>
-                </div>
-                <button type="button" onClick={handleClearUser}
-                  className="text-[#7A9BBF] hover:text-red-500 transition text-lg leading-none">×</button>
+          {scope === "specific" && (
+          <div className="flex flex-col gap-1.5" ref={dropdownRef}>
+            <div className="flex items-center justify-between">
+              <label className="text-sm font-semibold text-[#1a2e4a]">المستخدمون</label>
+              {selectedUsers.length > 0 && (
+                <button type="button" onClick={handleClearUsers} className="text-xs font-semibold text-red-500">
+                  مسح الكل
+                </button>
+              )}
+            </div>
+
+            {selectedUsers.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {selectedUsers.map((user) => (
+                  <span key={user._id} className="rounded-lg bg-[#E8EFF8] px-2.5 py-1 text-xs font-semibold text-[#3F5E8C]">
+                    {user.fullName}
+                  </span>
+                ))}
               </div>
-            ) : (
-              <input type="text" value={userSearch} onChange={(e) => setUserSearch(e.target.value)}
-                onFocus={() => setDropdownOpen(true)} placeholder="ابحث باسم المستخدم أو البريد..."
-                className="w-full px-3 py-2.5 border border-[#C8D8EE] rounded-lg text-sm outline-none focus:border-[#3F5E8C] focus:ring-2 focus:ring-[#3F5E8C]/10 transition" />
             )}
 
-            {dropdownOpen && !selectedUser && (
+            <input type="text" value={userSearch} onChange={(e) => setUserSearch(e.target.value)}
+              onFocus={() => setDropdownOpen(true)} placeholder="ابحث باسم المستخدم أو البريد..."
+              className="w-full px-3 py-2.5 border border-[#C8D8EE] rounded-lg text-sm outline-none focus:border-[#3F5E8C] focus:ring-2 focus:ring-[#3F5E8C]/10 transition" />
+
+            {dropdownOpen && (
               <div className="border border-[#C8D8EE] rounded-lg overflow-hidden shadow-md max-h-48 overflow-y-auto">
                 {usersLoading ? (
                   <p className="text-sm text-[#7A9BBF] text-center py-3">جاري التحميل...</p>
@@ -141,12 +160,16 @@ const DiscountModal = ({ isOpen, onClose, onSubmit, loading }) => {
                         <p className="text-sm font-semibold text-[#1a2e4a] truncate">{user.fullName}</p>
                         <p className="text-xs text-[#7A9BBF] truncate">{user.email}</p>
                       </div>
+                      <span className={`text-sm ${selectedUsers.some((item) => item._id === user._id) ? "text-green-600" : "text-[#C8D8EE]"}`}>
+                        {selectedUsers.some((item) => item._id === user._id) ? "✓" : "+"}
+                      </span>
                     </button>
                   ))
                 )}
               </div>
             )}
           </div>
+          )}
 
           <div className="flex flex-col gap-1.5">
             <label className="text-sm font-semibold text-[#1a2e4a]">
@@ -158,7 +181,7 @@ const DiscountModal = ({ isOpen, onClose, onSubmit, loading }) => {
           </div>
 
           <div className="flex justify-start gap-2.5 mt-2">
-            <button type="submit" disabled={loading}
+            <button type="submit" disabled={loading || (scope === "specific" && selectedUsers.length === 0)}
               className="px-4 py-2 text-sm font-semibold text-white bg-[#3F5E8C] hover:bg-[#2d4563] disabled:opacity-60 disabled:cursor-not-allowed rounded-lg transition">
               {loading ? "جاري الحفظ..." : "إضافة"}
             </button>

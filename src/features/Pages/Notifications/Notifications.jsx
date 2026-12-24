@@ -1,13 +1,21 @@
 import { useState, useEffect } from "react";
 import { notificationsService } from "./services/NotificationsService";
 import SendPushModal from "./components/SendPushModal";
-import { BellIcon, CheckIcon, SendIcon } from "../../../shared/components/Icons";
+import NotificationOrderModal from "./components/NotificationOrderModal";
+import { getOrderById } from "../Orders/services/OrdersService";
+import { confirmDelete, showError, showSuccess } from "../../../shared/components/ConfirmDelete";
+import { BellIcon, CheckIcon, DeleteIcon, SendIcon, ShowIcon } from "../../../shared/components/Icons";
 
 const Notifications = () => {
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [sendModalOpen, setSendModalOpen] = useState(false);
+  const [selectedOrder, setSelectedOrder] = useState(null);
+  const [orderModalOpen, setOrderModalOpen] = useState(false);
+  const [orderLoading, setOrderLoading] = useState(false);
+  const [orderError, setOrderError] = useState("");
+  const [deletingId, setDeletingId] = useState(null);
 
   const fetchNotifications = async () => {
     setLoading(true);
@@ -37,6 +45,60 @@ const Notifications = () => {
 
   const handleMarkAllRead = () => {
     notifications.filter((n) => !n.read).forEach((n) => handleMarkRead(n._id));
+  };
+
+  const handleViewOrder = async (notification) => {
+    const orderReference = notification.order;
+    const orderId = orderReference?._id || orderReference?.id || orderReference;
+
+    setOrderModalOpen(true);
+    setSelectedOrder(null);
+    setOrderError("");
+
+    if (typeof orderId !== "string") {
+      if (orderReference && typeof orderReference === "object") {
+        setSelectedOrder(orderReference);
+      } else {
+        setOrderError("لا تتوفر تفاصيل الطلب لهذا الإشعار");
+      }
+      return;
+    }
+
+    setOrderLoading(true);
+    try {
+      const res = await getOrderById(orderId);
+      const order = res.data?.Data;
+      if (!order) throw new Error("Order details were not returned");
+      setSelectedOrder(order);
+    } catch {
+      setOrderError("حدث خطأ أثناء تحميل تفاصيل الطلب");
+    } finally {
+      setOrderLoading(false);
+    }
+  };
+
+  const handleDelete = async (id) => {
+    if (!(await confirmDelete("هل أنت متأكد من حذف هذا الإشعار؟"))) return;
+
+    setDeletingId(id);
+    setError(null);
+    try {
+      await notificationsService.delete(id);
+      setNotifications((prev) => prev.filter((notification) => notification._id !== id));
+      showSuccess("تم حذف الإشعار بنجاح");
+    } catch {
+      const message = "حدث خطأ أثناء حذف الإشعار";
+      setError(message);
+      showError(message);
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  const handleCloseOrderModal = () => {
+    setOrderModalOpen(false);
+    setSelectedOrder(null);
+    setOrderError("");
   };
 
   const unreadCount = notifications.filter((n) => !n.read).length;
@@ -157,14 +219,34 @@ const Notifications = () => {
                   </p>
                 </div>
 
-                {!n.read && (
+                <div className="flex flex-shrink-0 items-center gap-2">
+                  {!n.read && (
+                    <button
+                      onClick={() => handleMarkRead(n._id)}
+                      className="px-3 py-1.5 text-xs font-semibold text-[#3F5E8C] border border-[#C8D8EE] hover:bg-[#E8EFF8] rounded-lg transition"
+                    >
+                      تحديد كمقروء
+                    </button>
+                  )}
+                  {n.order && (
+                    <button
+                      onClick={() => handleViewOrder(n)}
+                      className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#3F5E8C] bg-[#E8EFF8] hover:bg-[#C8D8EE] rounded-lg transition"
+                    >
+                      <ShowIcon className="w-4 h-4" />
+                      عرض
+                    </button>
+                  )}
                   <button
-                    onClick={() => handleMarkRead(n._id)}
-                    className="flex-shrink-0 px-3 py-1.5 text-xs font-semibold text-[#3F5E8C] border border-[#C8D8EE] hover:bg-[#E8EFF8] rounded-lg transition"
+                    onClick={() => handleDelete(n._id)}
+                    disabled={deletingId === n._id}
+                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed"
+                    aria-label="حذف الإشعار"
                   >
-                    تحديد كمقروء
+                    <DeleteIcon className="w-4 h-4" />
+                    {deletingId === n._id ? "جارٍ الحذف..." : "حذف"}
                   </button>
-                )}
+                </div>
               </div>
             ))}
           </div>
@@ -176,6 +258,13 @@ const Notifications = () => {
         isOpen={sendModalOpen}
         onClose={() => setSendModalOpen(false)}
         onSent={() => fetchNotifications()}
+      />
+      <NotificationOrderModal
+        isOpen={orderModalOpen}
+        order={selectedOrder}
+        loading={orderLoading}
+        error={orderError}
+        onClose={handleCloseOrderModal}
       />
     </div>
   );

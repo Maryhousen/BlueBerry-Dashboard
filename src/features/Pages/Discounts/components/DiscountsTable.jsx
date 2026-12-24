@@ -50,14 +50,24 @@ const DiscountsTable = ({ discounts, onDelete }) => {
 
                 {/* Assigned User */}
                 <td className="px-5 py-4">
-                  {d.assignedUser ? (
+                  {d.assignedUsers?.length ? (
+                    <div className="flex flex-wrap gap-1.5">
+                      {d.assignedUsers.map((user) => (
+                        <span key={user._id} className="rounded-lg bg-[#E8EFF8] px-2 py-1 text-xs font-semibold text-[#3F5E8C]">
+                          {user.fullName}
+                        </span>
+                      ))}
+                    </div>
+                  ) : d.assignedUser ? (
                     <div>
                       <p className="text-sm font-semibold text-[#1a2e4a]">{d.assignedUser.fullName}</p>
                       <p className="text-xs text-[#7A9BBF]">{d.assignedUser.email}</p>
                       <p className="text-xs text-[#7A9BBF]">{d.assignedUser.phone}</p>
                     </div>
                   ) : (
-                    <span className="text-sm text-[#7A9BBF]">—</span>
+                    <span className="rounded-lg bg-green-50 px-2.5 py-1 text-xs font-semibold text-green-600">
+                      عام للجميع
+                    </span>
                   )}
                 </td>
 

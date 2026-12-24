@@ -15,6 +15,11 @@ export const notificationsService = {
     return res.data;
   },
 
+  delete: async (id) => {
+    const res = await axiosInstance.delete(`${NOTIF_URL}/${id}`);
+    return res.data;
+  },
+
   // نفس الـ endpoint لحالتين: بث عام أو مستخدم محدد
   sendPush: async ({ title, message, user, isGlobal }) => {
     const payload = { title, message, isGlobal };
