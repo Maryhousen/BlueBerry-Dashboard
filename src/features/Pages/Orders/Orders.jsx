@@ -13,9 +13,11 @@ const Orders = () => {
     selectedOrder,
     modalLoading,
     updating,
+    deletingId,
     handleViewOrder,
     handleCloseModal,
     handleUpdateOrder,
+    handleDeleteOrder,
   } = useOrders();
 
   return (
@@ -43,7 +45,16 @@ const Orders = () => {
       )}
 
       <div className="bg-white border border-[#C8D8EE] rounded-2xl shadow-[0_2px_12px_rgba(63,94,140,0.08)] overflow-hidden">
-        {loading ? <Loading /> : <OrdersTable orders={orders} onView={handleViewOrder} />}
+        {loading ? (
+          <Loading />
+        ) : (
+          <OrdersTable
+            orders={orders}
+            onView={handleViewOrder}
+            onDelete={handleDeleteOrder}
+            deletingId={deletingId}
+          />
+        )}
       </div>
 
       {modalLoading && (

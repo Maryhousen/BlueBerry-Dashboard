@@ -1,6 +1,7 @@
 import OrderStatusBadge from "./OrderStatusBadge";
+import { DeleteIcon } from "../../../../shared/components/Icons";
 
-const OrdersTable = ({ orders, onView }) => {
+const OrdersTable = ({ orders, onView, onDelete, deletingId }) => {
   if (orders.length === 0) {
     return (
       <div className="text-center py-16 text-[#7A9BBF] text-sm">
@@ -41,12 +42,23 @@ const OrdersTable = ({ orders, onView }) => {
                 {new Date(order.createdAt).toLocaleDateString("ar-EG")}
               </td>
               <td className="px-4 py-3">
+                <div className="flex items-center gap-2">
                 <button
                   onClick={() => onView(order._id)}
                   className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#E8EFF8] text-[#3F5E8C] hover:bg-[#3F5E8C] hover:text-white transition-colors border-none cursor-pointer"
                 >
                   عرض
                 </button>
+                <button
+                  onClick={() => onDelete(order._id)}
+                  disabled={deletingId === order._id}
+                  className="p-2 rounded-lg text-red-500 hover:bg-red-100 transition-colors border-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  title="حذف"
+                  aria-label="حذف الطلب"
+                >
+                  <DeleteIcon className="w-4 h-4" />
+                </button>
+                </div>
               </td>
             </tr>
           ))}

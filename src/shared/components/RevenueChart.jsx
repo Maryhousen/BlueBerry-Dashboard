@@ -1,6 +1,6 @@
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 
-const RevenueChart = ({ data, currency = "DZD" }) => {
+const RevenueChart = ({ data, currency = "ل.س" }) => {
   const chartData = data?.ticks01to10?.map((tick, index) => ({
     day: tick,
     current: data?.revenueSeriesCurrent7?.[index] || 0,
@@ -13,7 +13,7 @@ const RevenueChart = ({ data, currency = "DZD" }) => {
         <div>
           <h3 className="text-lg font-semibold text-gray-900">Revenue</h3>
           <p className="text-3xl font-bold text-gray-900 mt-2">
-            {data?.revenueDisplay || `${currency} 0`}
+            {data?.revenueDisplay || `0 ${currency}`}
           </p>
           <p className="text-sm text-green-600 mt-1">
             ↑ {data?.revenueWoWDisplay || "0% vs last week"}

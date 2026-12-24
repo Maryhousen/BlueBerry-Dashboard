@@ -8,6 +8,7 @@ const UserModal = ({ isOpen, onClose, onSubmit, initialData, isEditing }) => {
     phone: "",
     role: "زبون",
     password: "",
+    confirmPassword: "",
   });   
   const [serverError, setServerError] = useState("");
 
@@ -22,6 +23,7 @@ const UserModal = ({ isOpen, onClose, onSubmit, initialData, isEditing }) => {
         phone: initialData.phone || "",
         role: initialData.role || "زبون",
         password: "",
+        confirmPassword: "",
       });
     } else {
       setFormData({
@@ -30,6 +32,7 @@ const UserModal = ({ isOpen, onClose, onSubmit, initialData, isEditing }) => {
         phone: "",
         role: "زبون",
         password: "",
+        confirmPassword: "",
       });
     }
     setErrors({});
@@ -59,6 +62,17 @@ const UserModal = ({ isOpen, onClose, onSubmit, initialData, isEditing }) => {
       } else if (formData.password.length < 6) {
         newErrors.password = "كلمة المرور يجب أن تكون 6 أحرف على الأقل";
       }
+    } else if (formData.password && formData.password.length < 6) {
+      newErrors.password = "كلمة المرور يجب أن تكون 6 أحرف على الأقل";
+    }
+
+    if (isEditing && formData.password && !formData.confirmPassword) {
+      newErrors.confirmPassword = "تأكيد كلمة المرور مطلوب";
+    } else if (
+      isEditing &&
+      formData.password !== formData.confirmPassword
+    ) {
+      newErrors.confirmPassword = "كلمتا المرور غير متطابقتين";
     }
 
     setErrors(newErrors);
@@ -90,14 +104,20 @@ const handleSubmit = async (e) => {
   setServerError("");
 
   try {
-    const dataToSubmit = isEditing
-      ? {
-          fullName: formData.fullName,
-          email: formData.email,
-          phone: formData.phone,
-          role: formData.role,
-        }
-      : formData;
+  const dataToSubmit = isEditing
+    ? {
+        fullName: formData.fullName,
+        email: formData.email,
+        phone: formData.phone,
+        role: formData.role,
+        ...(formData.password
+          ? {
+              password: formData.password,
+              confirmPassword: formData.confirmPassword,
+            }
+          : {}),
+      }
+    : formData;
 
     await onSubmit(dataToSubmit);
     // لو نجح، الموديل هيتقفل من جوه onSubmit (Customers.jsx)
@@ -253,26 +273,58 @@ const handleSubmit = async (e) => {
                 </select>
               </div>
 
-              {/* Password - only for new users */}
-              {!isEditing && (
+              {/* Password */}
+              <div>
+                <label className="block text-sm font-semibold text-[#1a2e4a] mb-2">
+                  كلمة المرور
+                </label>
+                <input
+                  type="password"
+                  name="password"
+                  value={formData.password}
+                  onChange={handleChange}
+                  className={`w-full px-4 py-2.5 rounded-lg border transition-colors text-sm ${
+                    errors.password
+                      ? "border-red-300 bg-red-50 focus:ring-red-200"
+                      : "border-gray-200 bg-gray-50 focus:ring-blue-200"
+                  } focus:outline-none focus:ring-2`}
+                  placeholder={
+                    isEditing
+                      ? "اتركه فارغًا إذا كنت لا تريد تغيير كلمة المرور"
+                      : "أدخل كلمة المرور (6 أحرف على الأقل)"
+                  }
+                />
+                {errors.password && (
+                  <p className="text-xs text-red-500 mt-1">{errors.password}</p>
+                )}
+                {isEditing && (
+                  <p className="text-xs text-gray-500 mt-1">
+                    اترك الحقل فارغًا للاحتفاظ بكلمة المرور الحالية
+                  </p>
+                )}
+              </div>
+
+              {isEditing && (
                 <div>
                   <label className="block text-sm font-semibold text-[#1a2e4a] mb-2">
-                    كلمة المرور
+                    تأكيد كلمة المرور الجديدة
                   </label>
                   <input
                     type="password"
-                    name="password"
-                    value={formData.password}
+                    name="confirmPassword"
+                    value={formData.confirmPassword}
                     onChange={handleChange}
                     className={`w-full px-4 py-2.5 rounded-lg border transition-colors text-sm ${
-                      errors.password
+                      errors.confirmPassword
                         ? "border-red-300 bg-red-50 focus:ring-red-200"
                         : "border-gray-200 bg-gray-50 focus:ring-blue-200"
                     } focus:outline-none focus:ring-2`}
-                    placeholder="أدخل كلمة المرور (6 أحرف على الأقل)"
+                    placeholder="أعد إدخال كلمة المرور الجديدة"
                   />
-                  {errors.password && (
-                    <p className="text-xs text-red-500 mt-1">{errors.password}</p>
+                  {errors.confirmPassword && (
+                    <p className="text-xs text-red-500 mt-1">
+                      {errors.confirmPassword}
+                    </p>
                   )}
                 </div>
               )}

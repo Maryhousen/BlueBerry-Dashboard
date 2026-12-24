@@ -36,7 +36,12 @@ export const updateUser = (id, data) =>
     fullName: data.fullName,
     phone: data.phone,
     role: data.role,
-    // لا يتم إرسال email و password للتحديث
+    ...(data.password
+      ? {
+          password: data.password,
+          confirmPassword: data.confirmPassword,
+        }
+      : {}),
   });
 
 /**

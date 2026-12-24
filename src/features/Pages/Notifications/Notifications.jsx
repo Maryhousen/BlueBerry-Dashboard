@@ -143,7 +143,7 @@ const Notifications = () => {
                         {n.order.status}
                       </span>
                       <span className="text-xs text-[#7A9BBF]">
-                        💰 {n.order.totalPrice?.toLocaleString("ar-EG")} ج.م
+                        💰 {n.order.totalPrice?.toLocaleString("ar-EG")} ل.س
                       </span>
                       <span className="text-xs text-[#7A9BBF]">📞 {n.order.phone}</span>
                       <span className="text-xs text-[#7A9BBF]">

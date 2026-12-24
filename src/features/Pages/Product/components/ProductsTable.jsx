@@ -77,10 +77,10 @@ const handleSearchClick = () => {
       label: "السعر",
       render: (row) => (
         <div>
-          <p className="font-bold text-[#1a2e4a]">{row.price} ليرة </p>
+          <p className="font-bold text-[#1a2e4a]">{row.price} ل.س </p>
           {row.offerPrice && (
             <p className="text-xs text-red-500 line-through">
-              {row.offerPrice} ليرة 
+              {row.offerPrice} ل.س 
             </p>
           )}
         </div>

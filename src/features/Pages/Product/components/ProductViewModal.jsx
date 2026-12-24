@@ -72,14 +72,14 @@ const ProductViewModal = ({ isOpen, onClose, product, loading }) => {
               <div className="grid grid-cols-2 gap-4">
                 <div className="p-4 bg-[#F0F4FA] rounded-lg">
                   <p className="text-xs text-[#7A9BBF] mb-1">السعر الأساسي</p>
-                  <p className="text-lg font-bold text-[#1a2e4a]">{product.price} ج.م</p>
+                  <p className="text-lg font-bold text-[#1a2e4a]">{product.price} ل.س</p>
                 </div>
                 {product.offerPrice ? (
                   <div className="p-4 bg-[#FFF4E5] rounded-lg">
                     <p className="text-xs text-[#B58900] mb-1">
                       سعر العرض (حتى {product.offerEndDate ? new Date(product.offerEndDate).toLocaleDateString("ar-EG") : "-"})
                     </p>
-                    <p className="text-lg font-bold text-[#B58900]">{product.offerPrice} ج.م</p>
+                    <p className="text-lg font-bold text-[#B58900]">{product.offerPrice} ل.س</p>
                   </div>
                 ) : (
                   <div className="p-4 bg-gray-50 rounded-lg flex items-center justify-center text-sm text-gray-400">
@@ -95,7 +95,7 @@ const ProductViewModal = ({ isOpen, onClose, product, loading }) => {
                   <div className="flex gap-3 flex-wrap">
                     {product.sizes.map((s, i) => (
                       <div key={i} className="px-4 py-2 border border-[#C8D8EE] rounded-lg text-sm">
-                        حجم {s.size} — {s.price} ج.م
+                        حجم {s.size} — {s.price} ل.س
                       </div>
                     ))}
                   </div>

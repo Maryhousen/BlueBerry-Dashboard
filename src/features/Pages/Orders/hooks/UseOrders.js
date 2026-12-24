@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { getOrders, getOrderById, updateOrder } from "../services/OrdersService";
+import { getOrders, getOrderById, updateOrder, deleteOrder } from "../services/OrdersService";
+import { confirmDelete, showError, showSuccess } from "../../../../shared/components/ConfirmDelete";
 
 const useOrders = () => {
   const [orders, setOrders]               = useState([]);
@@ -8,6 +9,7 @@ const useOrders = () => {
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [modalLoading, setModalLoading]   = useState(false);
   const [updating, setUpdating]           = useState(false);
+  const [deletingId, setDeletingId]       = useState(null);
   const [search, setSearch]               = useState("");
 
   useEffect(() => {
@@ -65,6 +67,24 @@ const useOrders = () => {
     }
   };
 
+  const handleDeleteOrder = async (id) => {
+    if (!(await confirmDelete("هل أنت متأكد من حذف هذا الطلب؟"))) return;
+
+    setDeletingId(id);
+    setError("");
+    try {
+      await deleteOrder(id);
+      setOrders((prev) => prev.filter((order) => order._id !== id));
+      setSelectedOrder((prev) => (prev?._id === id ? null : prev));
+      showSuccess("تم حذف الطلب بنجاح");
+    } catch {
+      setError("حدث خطأ أثناء حذف الطلب");
+      showError("حدث خطأ أثناء حذف الطلب");
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
   const filteredOrders = orders.filter((o) => {
     const name = o.guestDetails?.fullName || o.user?.fullName || "";
     return (
@@ -83,9 +103,11 @@ const useOrders = () => {
     selectedOrder,
     modalLoading,
     updating,
+    deletingId,
     handleViewOrder,
     handleCloseModal,
     handleUpdateOrder,
+    handleDeleteOrder,
   };
 };
 
