@@ -319,7 +319,7 @@ const ProductModal = ({
                     >
                       <option value="">الحجم</option>
                       <option value="صغير">صغير</option>
-                      <option value="متوسط">متوسط</option>
+                      <option value="تجريب">تجريب</option>
                       <option value="كبير">كبير</option>
                     </select>
                     <input
