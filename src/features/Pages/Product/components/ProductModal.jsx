@@ -1,6 +1,21 @@
 import React, { useState, useEffect } from "react";
 import { CloseIcon } from "../../../../shared/components/Icons";
 
+const getInitialFormData = (product) => ({
+  name: product?.name || "",
+  details: product?.details || "",
+  price: product?.price ?? "",
+  offerPrice: product?.offerPrice ?? "",
+  offerEndDate: product?.offerEndDate ? product.offerEndDate.split("T")[0] : "",
+  category: typeof product?.category === "object"
+    ? product.category?._id || ""
+    : product?.category || "",
+  isActive: product?.isActive ?? true,
+  isMostRequested: product?.isMostRequested ?? false,
+  sizes: product?.sizes?.length ? product.sizes : [],
+  images: [],
+});
+
 const ProductModal = ({
   isOpen,
   product,
@@ -9,70 +24,33 @@ const ProductModal = ({
   onSave,
   loading = false,
 }) => {
-  const [formData, setFormData] = useState({
-    name: "",
-    details: "",
-    price: "",
-    offerPrice: "",
-    offerEndDate: "",
-    category: "",
-    isActive: true,
-    isMostRequested: false,
-    sizes: [],
-    images: [],
-  });
+  const [formData, setFormData] = useState(() => getInitialFormData(product));
 
-  const [previews, setPreviews] = useState([]);
+  const [existingImages, setExistingImages] = useState(() => product?.images || []);
+  const [newImagePreviews, setNewImagePreviews] = useState([]);
   const [errors, setErrors] = useState({});
   const [generalErrors, setGeneralErrors] = useState([]);
 
-  useEffect(() => {
-    if (product) {
-      setFormData({
-        name: product.name || "",
-        details: product.details || "",
-        price: product.price ?? "",
-        offerPrice: product.offerPrice ?? "",
-        offerEndDate: product.offerEndDate ? product.offerEndDate.split("T")[0] : "",
-        category: typeof product.category === "object"
-          ? product.category?._id || ""
-          : product.category || "",
-        isActive: product.isActive ?? true,
-        isMostRequested: product.isMostRequested ?? false,
-        sizes: product.sizes?.length ? product.sizes : [],
-        images: [], // ملفات جديدة فاضية، الصور القديمة بتتعرض من previews بس
-      });
-      setPreviews(product.images || []);
-      setErrors({});
-      setGeneralErrors([]);
-    } else {
-      resetForm();
-    }
-  }, [product, isOpen]);
-
   const resetForm = () => {
-    setFormData({
-      name: "",
-      details: "",
-      price: "",
-      offerPrice: "",
-      offerEndDate: "",
-      category: "",
-      isActive: true,
-      isMostRequested: false,
-      sizes: [],
-      images: [],
-    });
-    setPreviews([]);
+    setFormData(getInitialFormData(null));
+    setExistingImages([]);
+    setNewImagePreviews([]);
     setErrors({});
     setGeneralErrors([]);
   };
+
+  useEffect(() => () => {
+    newImagePreviews.forEach((src) => URL.revokeObjectURL(src));
+  }, [newImagePreviews]);
 
   const validateForm = () => {
     const newErrors = {};
     if (!formData.name.trim()) newErrors.name = "اسم المنتج مطلوب";
     if (!formData.price) newErrors.price = "السعر مطلوب";
     if (!formData.category) newErrors.category = "الفئة مطلوبة";
+    if (existingImages.length + formData.images.length === 0) {
+      newErrors.images = "يجب الإبقاء على صورة واحدة على الأقل";
+    }
     return newErrors;
   };
 
@@ -90,7 +68,7 @@ const ProductModal = ({
   const handleFilesChange = (e) => {
     const files = Array.from(e.target.files);
     setFormData((prev) => ({ ...prev, images: files }));
-    setPreviews(files.map((file) => URL.createObjectURL(file)));
+    setNewImagePreviews(files.map((file) => URL.createObjectURL(file)));
   };
 
   const handleAddSize = () => {
@@ -155,7 +133,7 @@ const ProductModal = ({
     setGeneralErrors([]);
 
     try {
-      await onSave(formData);
+      await onSave({ ...formData, imagesToKeep: existingImages });
       resetForm();
       onClose();
     } catch (err) {
@@ -198,16 +176,34 @@ const ProductModal = ({
               onChange={handleFilesChange}
               className="w-full px-4 py-3 border border-[#C8D8EE] rounded-lg focus:outline-none focus:border-[#3F5E8C]"
             />
-            {previews.length > 0 && (
+            {existingImages.length > 0 && (
               <div className="flex flex-wrap gap-3 mt-3">
-                {previews.map((src, i) => (
-                  <img key={i} src={src} alt={`preview-${i}`} className="w-16 h-16 object-cover rounded-lg border border-[#C8D8EE]" />
+                {existingImages.map((src) => (
+                  <div key={src} className="relative">
+                    <img src={src} alt="صورة المنتج الحالية" className="w-16 h-16 object-cover rounded-lg border border-[#C8D8EE]" />
+                    <button
+                      type="button"
+                      onClick={() => setExistingImages((prev) => prev.filter((image) => image !== src))}
+                      className="absolute -top-2 -left-2 rounded-full bg-red-600 px-2 py-1 text-xs text-white"
+                      aria-label="حذف الصورة القديمة"
+                    >
+                      حذف
+                    </button>
+                  </div>
                 ))}
               </div>
             )}
+            {newImagePreviews.length > 0 && (
+              <div className="flex flex-wrap gap-3 mt-3">
+                {newImagePreviews.map((src, i) => (
+                  <img key={`${src}-${i}`} src={src} alt="معاينة صورة جديدة" className="w-16 h-16 object-cover rounded-lg border border-[#C8D8EE]" />
+                ))}
+              </div>
+            )}
+            {errors.images && <p className="text-red-500 text-sm mt-1">{errors.images}</p>}
             {product && (
               <p className="text-xs text-[#7A9BBF] mt-1">
-                * اختيار صور جديدة هيستبدل الصور القديمة
+                * احذف الصور القديمة التي لا تريدها، ويمكنك إضافة صور جديدة
               </p>
             )}
           </div>

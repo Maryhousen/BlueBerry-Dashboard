@@ -57,7 +57,7 @@ const Products = () => {
       let response;
       try {
         response = await axiosInstance.get("/admin/categories");
-      } catch (err) {
+      } catch {
         console.log("محاولة endpoint آخر للفئات...");
         response = await axiosInstance.get("/categories");
       }
@@ -181,6 +181,7 @@ const handleSaveProduct = async (formData) => {
       />
 
       <ProductModal
+        key={isModalOpen ? selectedProduct?._id || "new" : "closed"}
         isOpen={isModalOpen}
         product={selectedProduct}
         categories={categories}

@@ -72,6 +72,7 @@ export const productService = {
     if (formValues.offerPrice)   fd.append("offerPrice", formValues.offerPrice);
     if (formValues.offerEndDate) fd.append("offerEndDate", formValues.offerEndDate);
     if (formValues.sizes)        fd.append("sizes", JSON.stringify(formValues.sizes));
+    if (formValues.imagesToKeep) fd.append("imagesToKeep", JSON.stringify(formValues.imagesToKeep));
 
     // الصور بتتبعت بس لو المستخدم اختار صور جديدة
     (formValues.images || []).forEach((file) => {
