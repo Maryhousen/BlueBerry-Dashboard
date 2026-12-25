@@ -48,6 +48,13 @@ const ProductModal = ({
     if (!formData.name.trim()) newErrors.name = "اسم المنتج مطلوب";
     if (!formData.price) newErrors.price = "السعر مطلوب";
     if (!formData.category) newErrors.category = "الفئة مطلوبة";
+    formData.sizes.forEach((size, index) => {
+      if (!size.size?.trim()) {
+        newErrors[`sizes_${index}`] = "اسم الحجم مطلوب";
+      } else if (size.price === "" || size.price === null || size.price === undefined) {
+        newErrors[`sizes_${index}`] = "سعر الحجم مطلوب";
+      }
+    });
     if (existingImages.length + formData.images.length === 0) {
       newErrors.images = "يجب الإبقاء على صورة واحدة على الأقل";
     }
@@ -133,7 +140,14 @@ const ProductModal = ({
     setGeneralErrors([]);
 
     try {
-      await onSave({ ...formData, imagesToKeep: existingImages });
+      await onSave({
+        ...formData,
+        sizes: formData.sizes.map((size) => ({
+          ...size,
+          size: size.size.trim(),
+        })),
+        imagesToKeep: existingImages,
+      });
       resetForm();
       onClose();
     } catch (err) {
@@ -310,18 +324,15 @@ const ProductModal = ({
               {formData.sizes.map((s, i) => (
                 <div key={i}>
                   <div className="flex gap-2 items-center">
-                    <select
+                    <input
+                      type="text"
                       value={s.size}
                       onChange={(e) => handleSizeChange(i, "size", e.target.value)}
                       className={`w-1/3 px-3 py-2 border rounded-lg text-sm ${
                         errors[`sizes_${i}`] ? "border-red-500" : "border-[#C8D8EE]"
                       }`}
-                    >
-                      <option value="">الحجم</option>
-                      <option value="صغير">صغير</option>
-                      <option value="تجريب">تجريب</option>
-                      <option value="كبير">كبير</option>
-                    </select>
+                      placeholder="الحجم (مثال: متوسط)"
+                    />
                     <input
                       type="number"
                       placeholder="السعر"
